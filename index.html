@@ -666,6 +666,34 @@ dialog.sheet.wide{width:min(980px,calc(100vw - 32px));max-width:none}
 @media (max-width:760px){.ib-panes{grid-template-columns:1fr}}
 .ib-alt{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:#fff}.ib-altrow{display:flex;gap:12px;align-items:center;padding:6px 0}.ib-altrow img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex:none;background:var(--sunk)}.ib-altrow span{flex:1;display:grid;gap:4px;font-size:12.5px}
 @media (max-width:640px){.ibsheet .hd{flex-wrap:wrap}.ibsheet .hd>.row{width:100%;justify-content:space-between}}
+/* Free canvas */
+.stagebox .guide{position:absolute;pointer-events:none;background:#ff4f8b;z-index:3}
+.stagebox .guide.gv{left:50%;top:0;bottom:0;width:1px}
+.stagebox .guide.gh{top:50%;left:0;right:0;height:1px}
+.stagebox .hgrip{position:absolute;left:0;right:0;bottom:-9px;height:18px;cursor:ns-resize;display:flex;justify-content:center;align-items:center;z-index:4}
+.stagebox .hgrip span{width:56px;height:6px;border-radius:4px;background:var(--accent);box-shadow:0 0 0 2px #fff}
+.stagebox.dropping{outline:3px dashed #ff4f8b;outline-offset:2px}
+.stagebox .intext{position:absolute;z-index:6;border:1.5px solid #ff4f8b;border-radius:2px;padding:0;margin:0;resize:none;overflow:hidden;outline:none;transform-origin:center;box-sizing:border-box}
+.layerbar.dock{width:min(760px,calc(100vw - 16px))}
+.layerbar .lrow.ladd{gap:4px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1)}
+.layerbar .lbl2{opacity:.7;font-size:11px;margin-right:4px}
+.layerbar .ltext{flex-basis:100%;min-height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#2b2824;color:inherit;font:400 13px/1.4 var(--ui);padding:6px 8px;resize:vertical}
+.layerbar .lrow.tray{padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}
+.layerbar .trayl{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:thin}
+.trayt{flex:none;width:58px;height:58px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:#f4efe6;padding:3px;cursor:grab;touch-action:none}
+.trayt.cut{background:repeating-conic-gradient(#ece6dc 0 25%,#f7f3ec 0 50%) 0 0/12px 12px}
+.trayt i{display:block;width:100%;height:100%;background:center/contain no-repeat;pointer-events:none}
+.trayt:hover{outline:2px solid #f0b8a6}
+.trayghost{position:fixed;z-index:60;width:84px;height:84px;margin:-42px 0 0 -42px;background:center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3));opacity:.9}
+.layerbar.side{right:0;bottom:0;width:320px;border-radius:0;overflow-y:auto;align-content:start;animation:none;padding:12px 14px 24px;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.layerbar.side .lrow.lhead{flex-wrap:wrap}
+.layerbar.side .lchips{max-width:none;flex-wrap:wrap;flex-basis:100%}
+.layerbar.side .lc{flex-basis:100%}
+.layerbar.side .lc input[type=range]{flex:1;width:auto}
+.layerbar.side .lc span{min-width:74px}
+.layerbar.side .lname{flex-basis:100%}
+.layerbar.side .trayl{flex-wrap:wrap;overflow:visible}
+.layerbar.side .lrow.ladd .lbl2{flex-basis:100%}
 
 </style>
 </head>
@@ -1709,7 +1737,24 @@ window.Folio.caretAt = (doc, at, el) => {
   const classic = (window.templates || []).map((t, i) => ({ ...F.clone(t), key: 'classic-' + i, style: 'Classic',
     purpose: { grid: 'Editorial', letter: 'Product launch', digest: 'Clinic news', journal: 'Editorial', consult: 'Treatment booking' }[t.layout] || 'Editorial', classic: true }));
 
-  F.builtinTemplates = T.concat(classic);
+  /* Free canvas starter: the email is built from layered canvases you arrange freely. */
+  const canvasTpl = { ...base, key: 'free-canvas', family: 'journal', layout: 'journal', name: 'Free Canvas', purpose: 'Editorial', style: 'Warm',
+    masthead: 'THE SKIN BAR', tagline: '', heroOff: '1', title: 'Glow, quietly', kicker: '', body: '', cta: 'Book your glow facial', url: SB + '/products/ultimate-glow-facial',
+    image: '', alt: '', bg: '#f4efe6', ink: '#1b1a17', accent: '#a44a2c', accent2: '#6c6a3c', font: 'Gloock', bodyFont: 'DM Sans', typeScale: 1,
+    subject: 'Glow, quietly: the new ritual', preheader: 'One serum, one facial, a calmer routine.',
+    blocks: [
+      { type: 'image', style: 'full', canvas: true, staged: true, image: '', url: SB + '/products/ultimate-glow-facial', alt: 'Glow, quietly. The new ritual',
+        art: { w: 1200, h: 1500, bg: { mode: 'solid', c1: '#f4efe6', c2: '#f4efe6' }, texture: 'none', light: { angle: -40, strength: 0 }, layers: [
+          { id: 'lc', kind: 'circle', name: 'Circle', color: '#a44a2c', x: .78, y: .74, size: .2, opacity: .9 },
+          { id: 'lp', kind: 'photo', name: 'Photo', src: 'asset:glow-portrait', x: .44, y: .52, w: .66, size: .56, fx: .5, fy: .3 },
+          { id: 'lb', kind: 'cutout', name: 'Product', role: 'product', src: 'asset:bottao-morning', x: .76, y: .74, size: .34, rot: 8, shadow: { on: true, blur: 30, opacity: .3, distance: 40, color: '#3a1a0c' } },
+          { id: 'lt', kind: 'text', text: 'Glow,\nquietly', font: 'Gloock', weight: 400, size: .13, w: .9, x: .5, y: .2, color: '#1b1a17', align: 'left', lh: .95 },
+          { id: 'lk', kind: 'text', text: 'THE NEW RITUAL', font: 'Jost', weight: 600, size: .02, ls: 24, w: .5, x: .3, y: .9, color: '#1b1a17', align: 'left', upper: true }
+        ] } },
+      { type: 'text', kicker: 'FROM THE STUDIO', title: 'A calmer *routine*', body: 'Everything above is one free canvas. Click it to drag, layer and restyle every piece.' },
+      { type: 'cta', cta: 'Book your glow facial', url: SB + '/products/ultimate-glow-facial' }
+    ] };
+  F.builtinTemplates = T.concat(classic, [canvasTpl]);
   /* Studio starters are shared by every client; saved templates belong to the client that saved them. */
   F.allTemplates = (clientId = F.clients ? F.clients.active().id : null) => F.builtinTemplates.concat((F.store.templates || []).map((t, i) => ({ ...t, key: 'custom-' + i, custom: true, style: t.style || 'Classic', purpose: t.purpose || 'Editorial' }))
     .filter(t => !clientId || (t.clientId || 'skinbar') === clientId));
@@ -2950,7 +2995,7 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
         angle: num(bg.angle, 180, -360, 360), split: num(bg.split, .5, 0, 1), softness: num(bg.softness, 0, 0, 200) },
       texture: ['none', 'sunlight', 'grain'].includes(src.texture) ? src.texture : 'none',
       light: { angle: num(src.light && src.light.angle, -45, -180, 180), strength: num(src.light && src.light.strength, .3, 0, 1) },
-      layers: (Array.isArray(src.layers) ? src.layers : []).slice(0, 12).map(A.sanitizeLayer)
+      layers: (Array.isArray(src.layers) ? src.layers : []).slice(0, 40).map(A.sanitizeLayer)
     };
   };
   A.resolve = r => A.sanitize(r);
@@ -3395,7 +3440,7 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
       else if (b.type === 'bridge' || b.type === 'fade' || (b.type === 'orbit' && b.art)) slots.push({ id: 'b' + i, owner: b, field: 'image', art: b.art, alt: b.alt, label: n + ' artwork', index: i, path: 'b' + i + '.image' });
       else if (b.type === 'row') (b.cols || []).forEach((col, k) => (col.items || []).forEach((it, j) => { if (it.t === 'image' && (it.image || it.art)) slots.push({ id: 'b' + i + 'c' + k + 'e' + j, owner: it, field: 'image', art: it.image ? null : it.art, crop: it.crop, alt: it.alt, label: n + ' column ' + (k + 1) + ' image', index: i, path: 'b' + i + '.c' + k + '.' + j + '.image' }); }));
       else if (b.type === 'cards') (b.items || []).forEach((it, k) => { if (it.image) slots.push({ id: 'b' + i + 'x' + k, owner: it, field: 'image', crop: it.crop, alt: it.alt, label: n + ' card ' + (k + 1) + ' image', index: i, path: 'b' + i + '.items.' + k + '.image' }); });
-      else if (b.art && b.staged && (IMAGE_TYPES.includes(b.type || 'story') || !b.type)) slots.push({ id: 'b' + i, owner: b, field: 'image', art: b.art, alt: b.alt, label: n + ' composition', index: i, path: 'b' + i + '.image', staged: true });
+      else if (b.art && b.staged && (IMAGE_TYPES.includes(b.type || 'story') || !b.type)) slots.push({ id: 'b' + i, owner: b, field: 'image', art: b.art, alt: b.alt || (b.canvas && F.canvas ? F.canvas.altOf(b.art) : ''), label: n + ' composition', index: i, path: 'b' + i + '.image', staged: true });
       else if (b.image && (IMAGE_TYPES.includes(b.type || 'story') || !b.type)) slots.push({ id: 'b' + i, owner: b, field: 'image', crop: b.crop, shape: b.shape, alt: b.alt, label: n + ' image', index: i, path: 'b' + i + '.image' });
     });
     return slots;
@@ -3891,7 +3936,7 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
       }
       if (type === 'image') {
         const inset = b.style === 'inset', w = inset ? 520 : 600, link = href(b.url);
-        const im = img(path, b.alt, w, inset && !b.shape ? 'border-radius:10px;margin:0 auto' : 'margin:0 auto');
+        const im = img(path, b.alt || (b.canvas && F.canvas ? F.canvas.altOf(b.art) : ''), w, inset && !b.shape ? 'border-radius:10px;margin:0 auto' : 'margin:0 auto');
         const cap = b.caption ? '<p' + sel(path + '.caption') + ' style="margin:12px 0 0;font:italic 13px/1.5 ' + bodyFont + ';color:' + sMuted + ';text-align:center">' + esc(b.caption) + '</p>' : '';
         rows += section((link ? '<a href="' + link + '" style="display:block">' + im + '</a>' : im) + cap, path, 'padding:' + (inset ? '22px 40px' : '0') + ';font-size:0;line-height:0;text-align:center;' + bgStyle);
         i++; continue;
@@ -6794,6 +6839,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     /* ---------- section list with drag reordering ---------- */
     function blockLabel(b, i) {
       const t = b.type || 'story';
+      if (b.canvas) { const tx = ((b.art && b.art.layers) || []).find(l => l.kind === 'text' && l.text); return { title: tx ? tx.text.replace(/\n/g, ' ') : 'Free canvas', type: 'Free canvas · ' + (((b.art && b.art.layers) || []).length) + ' layers' }; }
       if (t === 'row') { const first = (b.cols || []).flatMap(x => x.items || []).find(x => x.title || x.body || x.kicker || x.cta); return { title: F.email.plain(first ? first.title || first.body || first.kicker || first.cta : '') || 'Columns', type: (b.cols || []).length === 1 ? 'Columns · single' : 'Columns · ' + F.rows.widths(b).join('/') }; }
       const title = F.email.plain(b.title || (t === 'benefits' ? (b.items || []).map(x => x.label).join(' · ') : t === 'bridge' ? 'Bridge artwork' : t === 'cta' ? b.cta : '')) || TYPES[t];
       return { title, type: TYPES[t] || 'Story' };
@@ -6959,6 +7005,11 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     /* Image controls: replace (upload or library in one sheet), crop and focal point, description. */
     function compPanel(owner, path) {
       const r = F.art.sanitize(owner.art) || { layers: [] }, h = path.split('.')[0], ed = r.layers.some(l => l.editorial && !l.hidden), mob = F.art.hasMobile(r);
+      if (owner.canvas) return '<p class="note" style="margin-bottom:10px">Free canvas, ' + r.layers.length + ' layer' + (r.layers.length === 1 ? '' : 's') + '. Place text, images, props and shapes anywhere, overlap and layer them. It is sent as one sharp image, so it looks the same in every inbox.</p>' +
+        '<button class="btn accent sm" data-act="arrange" data-path="' + esc(h) + '" style="width:100%;justify-content:center;margin-bottom:8px">Edit canvas</button>' +
+        fld('url', 'Link for the whole canvas', owner.url, 'url', 'placeholder="https://"') +
+        fld('alt', 'Image description (alt text)', owner.alt, 'text', 'placeholder="Filled in from your canvas text"') +
+        '<p class="hint" style="margin:-4px 0 12px">Shown when images are off and read by screen readers. It updates from your canvas text until you change it.</p>';
       return '<p class="note" style="margin-bottom:10px">Layered composition, ' + r.layers.length + ' layer' + (r.layers.length === 1 ? '' : 's') + '. It is exported as one optimised image' + (mob ? ' plus a mobile arrangement' : '') + '; the headline, copy and button stay live text.</p>' +
         '<button class="btn accent sm" data-act="arrange" data-path="' + esc(h) + '" style="width:100%;justify-content:center;margin-bottom:8px">Arrange on canvas</button>' +
         '<ol class="layerlist">' + r.layers.slice().reverse().map(l => { const st = F.collection && F.collection.ofToken(l.src); return '<li' + (l.hidden ? ' class="off"' : '') + '><i style="background-image:url(&quot;' + esc(st ? st.thumb : (F.assets.thumb(l.src) || F.assetSrc(l.src) || '')) + '&quot;)"></i><span>' + esc(l.name || (st && st.name) || (l.role === 'product' ? 'Product photo' : 'Layer')) + (l.editorial ? ' <small>editorial</small>' : '') + (l.m ? ' <small>mobile</small>' : '') + '</span><b>' + Math.round(l.opacity * 100) + '%</b></li>'; }).join('') + '</ol>' +
@@ -7372,7 +7423,11 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const b = F.clone(block);
       if (b.type === 'bridge' && b.art) { const n = F.neighbourColours({ ...c, blocks: [...c.blocks.slice(0, at), b, ...c.blocks.slice(at)] }, at); const r = F.art.sanitize(b.art); r.bg.c1 = n.above; if (n.below !== n.above) r.bg.c2 = n.below; b.art = r; }
       if (b.type === 'orbit' && b.art) { const r = F.art.sanitize(b.art); r.bg.mode = 'solid'; r.bg.c1 = r.bg.c2 = F.hex(b.bg, '') || F.hex(c.bg, '#ffffff'); b.art = r; }
-      else if (b.art) b.art = F.art.sanitize(b.art);
+      else if (b.art) {
+        if (b.canvas && b.autoBg) { const bgc = F.hex(c.bg, '#f4efe6'), ink = F.onColor(bgc) === '#ffffff' ? '#ffffff' : F.hex(c.ink, '#2b2a24'); b.art.bg = { mode: 'solid', c1: bgc, c2: bgc }; (b.art.layers || []).forEach(l => { if (l.kind === 'text') l.color = ink; }); delete b.autoBg; }
+        b.art = F.art.sanitize(b.art);
+        if (b.canvas && !b.alt && F.canvas) b.alt = b.autoAlt = F.canvas.altOf(b.art);
+      }
       if (b.keptArt) b.keptArt = F.art.sanitize(b.keptArt);
       ['url'].forEach(k => { if (k in b && !b[k]) b[k] = F.clients.defaultLink(F.clients.get(c.clientId) || F.clients.active()) || c.url || ''; });
       c.blocks.splice(at, 0, b);
@@ -8004,6 +8059,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
   const bottao = ctx => ctx.client.id === 'skinbar' ? 'asset:bottao-morning' : '';
   const ITEMS = [
     // Elements
+    { key: 'el-canvas', cat: 'elements', name: 'Free canvas', tags: 'canvas freeform free layout layers drag drop collage poster overlap anywhere', make: ctx => F.canvas.blank(ctx), staged: true },
+    { key: 'el-canvas-photo', cat: 'elements', name: 'Free canvas with photo', tags: 'canvas freeform photo layers drag drop collage poster overlap', make: ctx => F.canvas.photo(ctx), staged: true },
     { key: 'el-headline', cat: 'elements', name: 'Headline', tags: 'title heading', make: () => ({ type: 'headline', kicker: '', title: 'A headline with *one accent*', align: 'center', size: '44' }) },
     { key: 'el-text', cat: 'elements', name: 'Rich text', tags: 'paragraph copy body', make: () => ({ type: 'text', kicker: 'A NOTE', title: 'From the studio', body: 'Two or three calm sentences. Wrap a word in *asterisks* for italics.' }) },
     { key: 'el-image', cat: 'elements', name: 'Image', tags: 'photo picture full width', make: () => ({ type: 'image', style: 'full', image: 'asset:st-scene-stool-linen', alt: 'Travertine stool in front of a linen curtain', url: '' }), pick: true },
@@ -8127,6 +8184,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         setTimeout(() => { api.select('b' + i + '.image'); }, 50);
         return;
       }
+      if (x.meta && !o.fromInsert && pos === at && UI.stage.active && UI.stage.isCanvas) { close(); UI.stage.addImage('upload:' + x.meta.id, x.meta.name); return; }
       let block, label = x.name;
       if (x.saved) block = F.clone(x.saved.block);
       else if (x.meta) block = { type: 'image', style: 'full', image: 'upload:' + x.meta.id, alt: x.meta.alt || '', url: '' };
@@ -8215,29 +8273,54 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
   }
   const studioOf = l => F.collection && F.collection.ofToken(l.src);
   const roleOf = l => l.role || (studioOf(l) || {}).role || (l.kind === 'photo' ? 'base' : 'decor');
-  const nameOf = l => l.name || (studioOf(l) || {}).name || (l.src && l.src.startsWith('upload:') && F.assets.get(F.assets.idOf(l.src)) ? F.assets.get(F.assets.idOf(l.src)).name : ROLE_LABEL[roleOf(l)] || 'Layer');
+  const nameOf = l => l.kind === 'text' ? (String(l.text || '').split('\n')[0].trim() || 'Text') : l.name || (l.kind === 'rect' ? 'Shape' : l.kind === 'circle' ? 'Circle' : '') || (studioOf(l) || {}).name || (l.src && l.src.startsWith('upload:') && F.assets.get(F.assets.idOf(l.src)) ? F.assets.get(F.assets.idOf(l.src)).name : ROLE_LABEL[roleOf(l)] || 'Layer');
   const thumbOf = l => { const st = studioOf(l); if (st) return st.thumb; if (l.src && l.src.startsWith('upload:')) return F.assets.thumb ? F.assets.thumb(l.src) || F.assetSrc(l.src) : F.assetSrc(l.src); return l.src ? F.assetSrc(l.src) : ''; };
 
   UI.stage = {
     get active() { return !!S; },
     get path() { return S && S.path; },
-    open, close: () => close(), reposition: () => S && S.reposition(), addLayer: (it, o) => S && S.addLayer(it, o)
+    open, close: () => close(), reposition: () => S && S.reposition(), addLayer: (it, o) => S && S.addLayer(it, o),
+    addImage: (src, name, pt) => S && S.addImage(src, name, pt), get isCanvas() { return !!(S && S.isCanvas); }
+  };
+  const MAX = 40, newId = () => 'l' + Math.random().toString(36).slice(2, 7);
+
+  /* Free canvas sections: a blank, layered artboard placed in the email like any section.
+     Everything on it is baked into one image at 2x, so it looks the same in every inbox. */
+  F.canvas = {
+    altOf: art => { const r = A.sanitize(art); return (r ? r.layers : []).filter(l => l.kind === 'text' && !l.hidden).map(l => l.text.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean).join('. ').slice(0, 240) || 'Illustrated email section'; },
+    blank: ctx => ({ type: 'image', style: 'full', canvas: true, staged: true, autoBg: true, image: '', alt: '', url: (ctx && ctx.link) || '',
+      art: { w: 1200, h: 1400, bg: { mode: 'solid', c1: '#f4efe6', c2: '#f4efe6' }, texture: 'none', light: { angle: -40, strength: 0 }, layers: [
+        { id: 'lk', kind: 'text', text: 'DRAG ANYTHING ONTO THIS CANVAS', font: 'Jost', weight: 600, size: .02, ls: 24, w: .9, x: .5, y: .08, color: '#1b1a17', align: 'center', upper: true },
+        { id: 'lt', kind: 'text', text: 'Your headline,\nanywhere you like', font: 'Gloock', weight: 400, size: .095, w: .86, x: .5, y: .2, color: '#1b1a17', align: 'center', lh: 1.02 }
+      ] } }),
+    photo: ctx => {
+      const skin = ctx && ctx.client && ctx.client.id === 'skinbar', acc = (ctx && ctx.client && ctx.client.palette && ctx.client.palette.accent) || '#a44a2c';
+      return { type: 'image', style: 'full', canvas: true, staged: true, autoBg: true, image: '', alt: '', url: (ctx && ctx.link) || '',
+        art: { w: 1200, h: 1500, bg: { mode: 'solid', c1: '#f4efe6', c2: '#f4efe6' }, texture: 'none', light: { angle: -40, strength: 0 }, layers: [
+          { id: 'lc', kind: 'circle', name: 'Circle', color: acc, x: .78, y: .74, size: .2, opacity: .9 },
+          { id: 'lp', kind: 'photo', name: 'Photo', src: 'asset:glow-portrait', x: .44, y: .52, w: .66, size: .56, fx: .5, fy: .3 },
+          skin ? { id: 'lb', kind: 'cutout', name: 'Product', role: 'product', src: 'asset:bottao-morning', x: .76, y: .74, size: .34, rot: 8, shadow: { on: true, blur: 30, opacity: .3, distance: 40, color: '#3a1a0c' } } : null,
+          { id: 'lt', kind: 'text', text: 'Glow,\nquietly', font: 'Gloock', weight: 400, size: .13, w: .9, x: .5, y: .2, color: '#1b1a17', align: 'left', lh: .95 },
+          { id: 'lk', kind: 'text', text: 'THE NEW RITUAL', font: 'Jost', weight: 600, size: .02, ls: 24, w: .5, x: .3, y: .9, color: '#1b1a17', align: 'left', upper: true }
+        ].filter(Boolean) } };
+    }
   };
 
   function open(api, path, o = {}) {
     if (S && S.path === path) { if (o.activeId) S.focusLayer(o.activeId); return; }
     close();
     const tgt = ownerOf(api, path); if (!tgt || !tgt.owner[tgt.key]) return;
+    const isCanvas = !!tgt.owner.canvas;
     const dev = api.dev(), cw = api.cw(), frame = api.frame();
     const box = document.createElement('div'); box.className = 'stagebox'; box.tabIndex = -1; box.setAttribute('aria-label', 'Arrange composition');
-    box.innerHTML = '<canvas class="stagecv" aria-hidden="true"></canvas><div class="hnds"></div>';
+    box.innerHTML = '<canvas class="stagecv" aria-hidden="true"></canvas><div class="hnds"></div><div class="guide gv" hidden></div><div class="guide gh" hidden></div>' + (isCanvas ? '<div class="hgrip" title="Drag to make the canvas taller or shorter" aria-hidden="true"><span></span></div>' : '');
     dev.append(box);
     const bar = document.createElement('div'); bar.className = 'layerbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Arrange layers');
     document.body.append(bar);
     const cv = box.querySelector('canvas'), hnds = box.querySelector('.hnds');
     let r = A.sanitize(tgt.owner[tgt.key]), active = Math.max(0, r.layers.findIndex(l => o.activeId ? l.id === o.activeId : l.role === 'product' || l.role === 'seat' || l.role === 'fabric'));
     if (active < 0) active = r.layers.length - 1;
-    let mobile = api.device() === 'mobile', dragging = false, geo = {}, boxes = [], raf = 0, swapOpen = false;
+    let mobile = api.device() === 'mobile', dragging = false, geo = {}, boxes = [], raf = 0, swapOpen = false, bgOpen = false, trayOpen = isCanvas, trayList = [], hBase = null;
     const sel = () => frame.contentDocument && (frame.contentDocument.querySelector('.f-mob [data-sel="' + path + '.image"]') && mobile ? frame.contentDocument.querySelector('.f-mob [data-sel="' + path + '.image"]') : frame.contentDocument.querySelector('[data-sel="' + path + '.image"]') || frame.contentDocument.querySelector('[data-sel="' + path + '"] img'));
 
     function rect() { const el = sel(); if (!el) return null; const rr = el.getBoundingClientRect(); return rr.width ? rr : null; }
@@ -8246,10 +8329,17 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       mobile = api.device() === 'mobile';
       const rr = rect(); if (!rr) { box.hidden = true; bar.hidden = true; return; }
       box.hidden = false; bar.hidden = false;
+      const cx = document.getElementById('ctx'); if (cx) cx.hidden = true;
       Object.assign(box.style, { left: rr.left + 'px', top: rr.top + 'px', width: rr.width + 'px', height: rr.height + 'px' });
-      draw(); drawBar(); placeBar();
+      draw();
+      const ae = document.activeElement;
+      if (!(ae && bar.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) drawBar();
+      placeBar();
     }
     function placeBar() {
+      if (isCanvas && window.innerWidth >= 1100) { bar.classList.add('side'); bar.classList.remove('dock', 'above'); const eb = document.querySelector('.edbar'); bar.style.left = 'auto'; bar.style.top = Math.round(eb ? eb.getBoundingClientRect().bottom : 108) + 'px'; return; }
+      bar.classList.remove('side'); bar.style.right = '';
+      if (isCanvas) { bar.classList.add('dock'); const b0 = box.getBoundingClientRect(), w0 = bar.offsetWidth; bar.style.left = F.clamp(b0.left + b0.width / 2 - w0 / 2, 8, window.innerWidth - w0 - 8) + 'px'; bar.style.top = Math.max(8, window.innerHeight - bar.offsetHeight - 14) + 'px'; bar.classList.remove('above'); return; }
       const b = box.getBoundingClientRect(), h = bar.offsetHeight, w = bar.offsetWidth;
       const below = b.bottom + 10 + h < window.innerHeight - 8;
       bar.style.left = F.clamp(b.left + b.width / 2 - w / 2, 8, window.innerWidth - w - 8) + 'px';
@@ -8282,23 +8372,46 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     const V = () => A.view(L(), mobile);
     const rng = (k, label, v, min, max, step, unit = '', pct = false) => '<label class="lc"><span>' + label + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '" aria-label="' + esc(label) + '"><input type="number" class="num" data-kn="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + (pct ? Math.round(v) : +(+v).toFixed(2)) + '" aria-label="' + esc(label) + ' value"><i>' + unit + '</i></label>';
     function drawBar() {
-      if (!r.layers.length) { bar.innerHTML = '<div class="lrow"><span class="hint">No layers yet.</span><button class="lb accent" data-a="add">＋ Add a prop</button><button class="lb" data-a="done">Done</button></div>'; return; }
+      const addRow = '<div class="lrow ladd"><span class="lbl2">' + (isCanvas ? 'Add to canvas' : 'Add') + '</span><button class="lb" data-a="addtext">＋ Text</button><button class="lb" data-a="addrect">＋ Shape</button><button class="lb" data-a="addcircle">＋ Circle</button><button class="lb" data-a="addimg">＋ Image</button><button class="lb" data-a="add">＋ Prop</button>' +
+        (isCanvas ? '<span style="flex:1"></span><button class="lb" data-a="tray" aria-pressed="' + trayOpen + '">Assets</button><button class="lb" data-a="bg" aria-pressed="' + bgOpen + '">Canvas</button>' : '') + '</div>';
+      const extra = (isCanvas && bgOpen ? bgRow() : '') + (isCanvas && trayOpen ? trayRow() : '');
+      if (!r.layers.length) { bar.innerHTML = addRow + '<div class="lrow"><span class="hint">Empty canvas. Add text, a shape or an image, or drag an asset in.</span><span style="flex:1"></span><button class="lb accent" data-a="done">Done</button></div>' + extra; return; }
       const l = L(), v = V(), role = roleOf(l), st = studioOf(l), cutout = l.kind === 'cutout';
       const chips = r.layers.map((x, i) => '<button class="chipl' + (i === active ? ' on' : '') + (x.hidden || (mobile && x.m && x.m.hidden) ? ' off' : '') + '" data-layer="' + i + '" aria-pressed="' + (i === active) + '" title="' + esc(nameOf(x)) + '"><i style="background-image:url(&quot;' + esc(thumbOf(x) || '') + '&quot;)"></i><span>' + esc(UI.trim ? UI.trim(nameOf(x), 18) : nameOf(x)) + '</span></button>').reverse().join('');
-      let h = '<div class="lrow lhead"><div class="lchips" role="group" aria-label="Layers, top first">' + chips + '</div><span style="flex:1"></span>' +
+      let h = addRow + '<div class="lrow lhead"><div class="lchips" role="group" aria-label="Layers, top first">' + chips + '</div><span style="flex:1"></span>' +
         '<div class="seg sm" role="group" aria-label="Edit for"><button data-view="desktop" aria-pressed="' + !mobile + '">Desktop</button><button data-view="mobile" aria-pressed="' + mobile + '">Mobile</button></div>' +
-        '<button class="lb" data-a="add" title="Add a prop from the studio collection">＋ Prop</button><button class="lb" data-a="undo" title="Undo (⌘Z)">↶</button><button class="lb" data-a="savearr" title="Save this arrangement to the library">☆ Save</button><button class="lb accent" data-a="done">Done</button></div>';
+        '<button class="lb" data-a="undo" title="Undo (⌘Z)">↶</button><button class="lb" data-a="savearr" title="Save this arrangement to the library">☆ Save</button><button class="lb accent" data-a="done">Done</button></div>';
       h += '<div class="lrow ctl"><b class="lname">' + esc(nameOf(l)) + '<small>' + esc((st && st.label) || ROLE_LABEL[role] || '') + '</small></b>';
       // Opacity first, always.
       h += rng('opacity', 'Opacity', Math.round(v.opacity * 100), 0, 100, 1, '%', true);
       if (mobile) h += '<span class="hint mob">Mobile arrangement: position, scale, rotation and visibility. Other settings are shared.</span>';
       if (cutout && l.fit === 'free' || l.kind === 'photo' && !(l.w >= .98 && l.size >= .98)) h += rng('size', 'Scale', Math.round(v.size * 100), 5, 200, 1, '%', true);
-      if (cutout && l.fit === 'free') h += rng('rot', 'Rotate', Math.round(v.rot), -180, 180, 1, '°', true);
+      if (l.kind === 'text') h += rng('tsize', 'Font size', Math.round(v.size * 600), 8, 240, 1, 'px', true);
+      if (l.kind === 'circle') h += rng('size', 'Size', Math.round(v.size * 100), 2, 100, 1, '%', true);
+      if (l.kind === 'rect') h += rng('rw', 'Width', Math.round(l.w * 100), 2, 300, 1, '%', true) + rng('size', 'Height', Math.round(v.size * 100), 1, 300, 1, '%', true);
+      if (cutout && l.fit === 'free' || l.kind === 'text' || l.kind === 'rect') h += rng('rot', 'Rotate', Math.round(v.rot), -180, 180, 1, '°', true);
       if (cutout && l.fit === 'width') h += rng('depth', 'Depth', Math.round(l.depth * 100), 30, 200, 1, '%', true);
       h += '<div class="lgrp"><button class="lb" data-a="flipX" aria-pressed="' + l.flipX + '" title="Flip horizontally">⇋ Flip</button>' + (role !== 'seat' && role !== 'stage' && role !== 'scene' ? '<button class="lb" data-a="flipY" aria-pressed="' + l.flipY + '" title="Flip vertically">⇅</button>' : '') +
-        '<button class="lb" data-a="back" title="Send backward" aria-label="Send backward">↓ Back</button><button class="lb" data-a="fwd" title="Bring forward" aria-label="Bring forward">↑ Fwd</button>' +
+        '<button class="lb" data-a="bottom" title="Send to back" aria-label="Send to back">⤓</button><button class="lb" data-a="back" title="Send backward" aria-label="Send backward">↓ Back</button><button class="lb" data-a="fwd" title="Bring forward" aria-label="Bring forward">↑ Fwd</button><button class="lb" data-a="top" title="Bring to front" aria-label="Bring to front">⤒</button>' +
         (mobile ? '<button class="lb" data-a="mhide" aria-pressed="' + !!(l.m && l.m.hidden) + '">Hide on mobile</button><button class="lb" data-a="mreset" title="Use the desktop arrangement on mobile">Match desktop</button>' : '<button class="lb" data-a="dup" title="Duplicate">⧉</button><button class="lb" data-a="reset" title="Reset this layer to its studio defaults">Reset</button><button class="lb" data-a="del" title="Delete layer" aria-label="Delete layer">✕</button>') + '</div>';
       h += '</div><div class="lrow ctl lsub">';
+      if (l.kind === 'text') {
+        const fonts = (F.fx ? F.fx.fonts.list() : Object.keys(F.fontStacks || {})); if (!fonts.includes(l.font)) fonts.unshift(l.font);
+        h += '<textarea class="ltext" data-t="text" rows="2" aria-label="Text">' + esc(l.text) + '</textarea>' +
+          '<label class="lc"><span>Font</span><select data-k="font">' + fonts.map(f => '<option' + (f === l.font ? ' selected' : '') + '>' + esc(f) + '</option>').join('') + '</select></label>' +
+          '<label class="lc"><span>Weight</span><select data-k="weight">' + [300, 400, 500, 600, 700, 800].map(w => '<option value="' + w + '"' + (w === l.weight ? ' selected' : '') + '>' + w + '</option>').join('') + '</select></label>' +
+          '<label class="lc"><span>Colour</span><input type="color" data-k="lcolor" value="' + esc(l.color) + '" aria-label="Text colour"></label>' +
+          '<div class="lgrp"><button class="lb" data-a="italic" aria-pressed="' + l.italic + '" title="Italic"><i>I</i></button><button class="lb" data-a="upper" aria-pressed="' + l.upper + '" title="Capitals">AA</button>' +
+          ['left', 'center', 'right'].map(a => '<button class="lb" data-align="' + a + '" aria-pressed="' + (l.align === a) + '" title="Align ' + a + '">' + (a === 'left' ? '⇤' : a === 'right' ? '⇥' : '↔') + '</button>').join('') +
+          '<button class="lb" data-a="tshadow" aria-pressed="' + l.shadow.on + '" title="Soft text shadow">Shadow</button></div>' +
+          rng('tw', 'Box width', Math.round(l.w * 100), 10, 120, 1, '%', true) + rng('ls', 'Spacing', Math.round(l.ls), -10, 60, 1, '', true) + rng('lh', 'Line height', Math.round(l.lh * 100), 70, 250, 1, '%', true) +
+          '<span class="hint">Double-click the text on the canvas to type straight onto it.</span>';
+      }
+      if (l.kind === 'rect' || l.kind === 'circle') {
+        h += '<label class="lc"><span>Colour</span><input type="color" data-k="lcolor" value="' + esc(l.color) + '" aria-label="Shape colour"></label>';
+        if (l.kind === 'rect') h += rng('radius', 'Corners', Math.round(l.radius / 2), 0, 200, 1, 'px', true);
+        h += '<label class="lc"><span>Blend</span><select data-k="blend">' + [['normal', 'Normal'], ['multiply', 'Multiply'], ['screen', 'Screen'], ['soft-light', 'Soft light'], ['overlay', 'Overlay']].map(([k, t]) => '<option value="' + k + '"' + (l.blend === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
+      }
       const alts = st ? F.collection.alternatives(st) : [];
       if (alts.length || role === 'scene' || role === 'product') h += '<div class="lgrp">' + (alts.length ? '<button class="lb" data-a="swap" aria-expanded="' + swapOpen + '">Swap ' + esc((ROLE_LABEL[role] || 'asset').toLowerCase()) + '…</button>' : '') +
         (role === 'scene' ? '<button class="lb accent" data-a="clinic">Replace with clinic photo</button>' : '') + (role === 'product' ? '<button class="lb" data-a="product">Replace product photo</button>' : '') + '</div>';
@@ -8316,11 +8429,92 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         if (l.contact.on) h += rng('c.opacity', 'Shadow', Math.round(l.contact.opacity * 100), 0, 100, 1, '%', true) + rng('c.blur', 'Softness', Math.round(l.contact.blur), 0, 80, 1, '', true) + rng('c.angle', 'Light from', Math.round(l.contact.angle), -80, 80, 1, '°', true) + rng('c.length', 'Length', Math.round(l.contact.length * 100), 0, 100, 1, '%', true);
       }
       if (role === 'scene' || (l.kind === 'photo')) h += rng('fx', 'Focus ↔', Math.round(l.fx * 100), 0, 100, 1, '', true) + rng('fy', 'Focus ↕', Math.round(l.fy * 100), 0, 100, 1, '', true);
-      if (role === 'light' || role === 'decor' || role === 'fabric') h += '<label class="lc"><span>Blend</span><select data-k="blend">' + [['normal', 'Normal'], ['multiply', 'Shadow (multiply)'], ['screen', 'Light (screen)'], ['soft-light', 'Soft light'], ['overlay', 'Overlay']].map(([k, t]) => '<option value="' + k + '"' + (l.blend === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
+      if ((role === 'light' || role === 'decor' || role === 'fabric') && l.kind !== 'rect' && l.kind !== 'circle' && l.kind !== 'text') h += '<label class="lc"><span>Blend</span><select data-k="blend">' + [['normal', 'Normal'], ['multiply', 'Shadow (multiply)'], ['screen', 'Light (screen)'], ['soft-light', 'Soft light'], ['overlay', 'Overlay']].map(([k, t]) => '<option value="' + k + '"' + (l.blend === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
       if (st && (role === 'seat' || role === 'stage')) h += '<span class="hint">Photographic cut-out, single camera angle: ' + esc(F.collection.views(st).join(' · ')) + '. Angle and relighting controls appear only for true 3D models.</span>';
       h += '</div>';
+      h += extra;
       if (swapOpen && alts.length) h += '<div class="lrow swaps" role="listbox" aria-label="Swap with">' + alts.map(x => '<button class="swapt' + (x.alpha ? ' checker' : '') + '" data-swap="' + esc(x.key) + '" title="' + esc(x.name) + '"><i style="background-image:url(&quot;' + esc(x.thumb) + '&quot;)"></i><span>' + esc(x.name) + '</span></button>').join('') + '</div>';
       bar.innerHTML = h;
+    }
+
+    function bgRow() {
+      const b = r.bg, mode = b.mode === 'linear' || b.mode === 'radial' ? b.mode : 'solid';
+      return '<div class="lrow ctl lbg"><b class="lname">Canvas<small>' + Math.round(r.w / 2) + ' × ' + Math.round(r.h / 2) + ' px</small></b>' +
+        '<label class="lc"><span>Background</span><select data-k="bgmode"><option value="solid"' + (mode === 'solid' ? ' selected' : '') + '>Solid</option><option value="linear"' + (mode === 'linear' ? ' selected' : '') + '>Gradient</option><option value="radial"' + (mode === 'radial' ? ' selected' : '') + '>Glow</option></select></label>' +
+        '<label class="lc"><span>Colour</span><input type="color" data-k="bgc1" value="' + esc(b.c1) + '" aria-label="Background colour"></label>' +
+        (mode !== 'solid' ? '<label class="lc"><span>To</span><input type="color" data-k="bgc2" value="' + esc(b.c2) + '" aria-label="Second background colour"></label>' : '') +
+        (mode === 'linear' ? rng('bgangle', 'Angle', Math.round(b.angle), -180, 180, 1, '°', true) : '') +
+        rng('bgh', 'Height', Math.round(r.h / 2), 100, 1200, 10, 'px', true) +
+        '<label class="lc"><span>Texture</span><select data-k="texture"><option value="none"' + (r.texture === 'none' ? ' selected' : '') + '>None</option><option value="grain"' + (r.texture === 'grain' ? ' selected' : '') + '>Film grain</option><option value="sunlight"' + (r.texture === 'sunlight' ? ' selected' : '') + '>Window light</option></select></label></div>';
+    }
+    function trayRow() {
+      const ups = (F.assets.list(api.draft.clientId) || []).filter(m => !m.animated).slice(0, 30).map(m => ({ src: 'upload:' + m.id, name: m.name || 'Upload', thumb: m.thumb }));
+      const props = (F.collection ? F.collection.items : []).filter(x => x.alpha).slice(0, 60).map(x => ({ st: x, name: x.name, thumb: x.thumb }));
+      trayList = ups.concat(props);
+      return '<div class="lrow tray"><span class="lbl2">Drag onto the canvas, or click to add</span><span style="flex:1"></span><button class="lb" data-a="upload">Upload images…</button></div>' +
+        '<div class="lrow trayl" role="list">' + (trayList.length ? trayList.map((x, i) => '<button class="trayt' + (x.st ? ' cut' : '') + '" data-tray="' + i + '" title="' + esc(x.name) + '" aria-label="Add ' + esc(x.name) + '"><i style="background-image:url(&quot;' + esc(x.thumb || '') + '&quot;)"></i></button>').join('') : '<span class="hint">Upload images to use them here.</span>') + '</div>';
+    }
+    /* Height changes keep every layer where it is on the page, not stretched with the canvas. */
+    function setHeight(h1, base) {
+      h1 = Math.round(F.clamp(h1, 200, 2400)); const k = base.h / h1;
+      r.h = h1;
+      r.layers = base.layers.map(l0 => {
+        const l = F.clone(l0), full = l.kind === 'photo' && l.w >= .98 && l.size >= .98;
+        if (l.anchor === 'free' && l.fit !== 'cover' && !full) { l.y = l0.y * k; if (l.m && l.m.y != null) l.m.y = l0.m.y * k; }
+        if ((l.kind === 'cutout' && l.fit === 'free') || l.kind === 'rect' || (l.kind === 'photo' && !full)) { l.size = l0.size * k; if (l.m && l.m.size != null) l.m.size = l0.m.size * k; }
+        return l;
+      });
+    }
+    function guides(v, hz) { box.querySelector('.gv').hidden = !v; box.querySelector('.gh').hidden = !hz; }
+    const ptOf = e => { const br = box.getBoundingClientRect(); return { x: F.clamp((e.clientX - br.left) / br.width, 0, 1), y: F.clamp((e.clientY - br.top) / br.height, 0, 1), inside: e.clientX >= br.left && e.clientX <= br.right && e.clientY >= br.top && e.clientY <= br.bottom }; };
+    const inkFor = () => F.onColor(r.bg.c1) === '#ffffff' ? '#ffffff' : '#1b1a17';
+    const accent = () => ((F.clients.active() || {}).palette || {}).accent || '#a44a2c';
+    function addBasic(kind, pt) {
+      if (r.layers.length >= MAX) return F.toast('A canvas holds up to ' + MAX + ' layers.');
+      const at = pt || { x: .5, y: .5 };
+      const base = { id: newId(), x: at.x, y: at.y };
+      const l = kind === 'text' ? { ...base, kind: 'text', text: 'Your words here', font: (F.fx && F.fx.fonts.own()[0] || {}).family || 'Gloock', weight: 400, size: .07, w: .7, color: inkFor(), align: 'center', lh: 1.08 }
+        : kind === 'rect' ? { ...base, kind: 'rect', color: accent(), w: .4, size: .22, opacity: 1 }
+        : { ...base, kind: 'circle', color: accent(), size: .14, opacity: 1 };
+      r.layers.push(A.sanitizeLayer(l, r.layers.length)); active = r.layers.length - 1;
+      commit((kind === 'text' ? 'Text' : kind === 'rect' ? 'Shape' : 'Circle') + ' added. Drag it anywhere.'); drawBar();
+    }
+    async function addImage(src, name, pt) {
+      if (r.layers.length >= MAX) return F.toast('A canvas holds up to ' + MAX + ' layers.');
+      const img = await A.getImage(src), ratio = img && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+      const at = pt || { x: .5, y: .5 };
+      const l = A.sanitizeLayer({ id: newId(), kind: 'cutout', fit: 'free', anchor: 'free', role: 'decor', name: name || 'Image', src, x: at.x, y: at.y, size: F.clamp((r.w * .5 / ratio) / r.h, .05, 1.6) }, r.layers.length);
+      r.layers.push(l); active = r.layers.length - 1;
+      commit((name || 'Image') + ' added. Drag it anywhere, or use the corner handle to resize.'); drawBar();
+    }
+    function pickFiles(pt) {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+      inp.onchange = () => uploadFiles([...inp.files], pt); inp.click();
+    }
+    async function uploadFiles(files, pt) {
+      files = files.filter(f => /^image\//.test(f.type)); if (!files.length) return;
+      let k = 0;
+      for (const f of files) {
+        try { const m = await F.assets.add(f, api.draft.clientId); const p = pt ? { x: F.clamp(pt.x + k * .04, 0, 1), y: F.clamp(pt.y + k * .04, 0, 1) } : null; await addImage('upload:' + m.id, m.name, p); k++; }
+        catch (err) { F.toast((err && err.message) || 'That file could not be added.'); }
+      }
+    }
+    function removeActive() { const l = L(); if (!l) return; const nm = nameOf(l); r.layers.splice(active, 1); active = Math.max(0, active - 1); commit(nm + ' removed.'); drawBar(); }
+    function dupActive() { const l = L(); if (!l) return; if (r.layers.length >= MAX) return F.toast('A canvas holds up to ' + MAX + ' layers.'); const d = F.clone(l); d.id = newId(); if (d.fit === 'free') { d.x += .04; d.y += .04; } r.layers.splice(active + 1, 0, d); active++; commit(); drawBar(); }
+    function editText(i) {
+      const l = r.layers[i]; if (!l || l.kind !== 'text') return;
+      const hd = hnds.querySelector('.hnd[data-i="' + i + '"]'); if (!hd) return;
+      box.querySelector('.intext')?.remove();
+      const s = box.clientWidth / r.w, ta = document.createElement('textarea');
+      ta.className = 'intext'; ta.value = l.text; ta.setAttribute('aria-label', 'Edit text');
+      Object.assign(ta.style, { left: hd.style.left, top: hd.style.top, width: hd.style.width, minHeight: hd.style.height, transform: hd.style.transform,
+        font: (l.italic ? 'italic ' : '') + l.weight + ' ' + Math.max(8, l.size * r.w * s) + 'px "' + l.font + '", Georgia, serif', lineHeight: String(l.lh), textAlign: l.align,
+        letterSpacing: (l.ls / 100) + 'em', textTransform: l.upper ? 'uppercase' : 'none', color: l.color, background: r.bg.c1 });
+      box.append(ta); ta.focus({ preventScroll: true }); ta.select();
+      ta.addEventListener('input', () => { l.text = ta.value; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; });
+      ta.addEventListener('blur', () => { ta.remove(); commit(); drawBar(); });
+      ta.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Escape' || (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey))) { ev.preventDefault(); ta.blur(); box.focus({ preventScroll: true }); } });
+      ta.addEventListener('pointerdown', ev => ev.stopPropagation());
     }
 
     /* ---------- edits ---------- */
@@ -8332,13 +8526,15 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     let commitT = 0;
     function commit(msg) {
       const t = ownerOf(api, path); if (!t) return;
-      api.snapshot(); t.owner[t.key] = F.clone(r); if (!t.owner.staged && t.owner !== api.draft && t.owner.type !== 'bridge' && t.owner.type !== 'fade' && t.owner.type !== 'orbit') t.owner.staged = true;
+      api.snapshot(); t.owner[t.key] = F.clone(r);
+      if (t.owner.canvas) { const txt = F.canvas.altOf(r); if (!t.owner.alt || t.owner.alt === t.owner.autoAlt) { t.owner.alt = txt; t.owner.autoAlt = txt; } } if (!t.owner.staged && t.owner !== api.draft && t.owner.type !== 'bridge' && t.owner.type !== 'fade' && t.owner.type !== 'orbit') t.owner.staged = true;
       clearTimeout(commitT); commitT = setTimeout(() => api.commit({ insp: true }), 30);
       if (msg) F.toast(msg, { action: 'Undo', onAction: () => api.undo() });
     }
     async function imgOf(l) { return (l.kind === 'cutout' || l.kind === 'photo') ? A.getImage(l.src) : null; }
 
     bar.addEventListener('input', e => {
+      if (e.target.dataset.t === 'text') { const l = L(); if (l && l.kind === 'text') { l.text = e.target.value; draw(); kc(); } return; }
       const k = e.target.dataset.k || e.target.dataset.kn; if (!k) return;
       let v = +e.target.value; const l = L();
       if (e.target.dataset.kn) { const range = bar.querySelector('[data-k="' + k + '"]'); if (range) range.value = v; } else { const n = bar.querySelector('[data-kn="' + k + '"]'); if (n) n.value = e.target.value; }
@@ -8346,6 +8542,14 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (k === 'size') setView('size', F.clamp(v / 100, .05, 2));
       else if (k === 'rot') setView('rot', F.clamp(v, -180, 180));
       else if (k === 'depth') l.depth = F.clamp(v / 100, .3, 2);
+      else if (k === 'tsize') l.size = F.clamp(v / 600, .01, .4);
+      else if (k === 'tw') l.w = F.clamp(v / 100, .1, 1.2);
+      else if (k === 'ls') l.ls = F.clamp(v, -10, 60);
+      else if (k === 'lh') l.lh = F.clamp(v / 100, .7, 2.5);
+      else if (k === 'rw') l.w = F.clamp(v / 100, .02, 3);
+      else if (k === 'radius') l.radius = F.clamp(v * 2, 0, 400);
+      else if (k === 'bgangle') r.bg.angle = v;
+      else if (k === 'bgh') { if (!hBase) hBase = { h: r.h, layers: F.clone(r.layers) }; setHeight(v * 2, hBase); const s2 = box.clientWidth / r.w; box.style.height = r.h * s2 + 'px'; }
       else if (k === 'fx') l.fx = v / 100; else if (k === 'fy') l.fy = v / 100;
       else if (k === 'cropzoom' || k === 'cropx' || k === 'cropy') {
         const c0 = l.crop || { x: 0, y: 0, w: 1, h: 1 };
@@ -8361,11 +8565,20 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       draw();
     });
     bar.addEventListener('change', e => {
+      if (e.target.dataset.t === 'text') { commit(); drawHandles(); return; }
       const k = e.target.dataset.k || e.target.dataset.kn; if (!k) return;
       const l = L();
       if (k === 'fit') { l.fit = e.target.value; if (l.fit === 'width') { l.anchor = 'bottom'; l.y = 1.01; } else if (l.fit === 'cover') { l.x = .5; l.y = .5; } else { l.anchor = 'free'; l.x = .5; l.y = .5; l.size = .5; } commit(); drawBar(); return; }
       if (k === 'anchor') { imgOf(l).then(img => { A.snap(r, l, img, e.target.value, geo); commit(e.target.value === 'free' ? '' : 'Anchored to ' + ANCHOR_LABEL[e.target.value].toLowerCase() + '.'); drawBar(); }); return; }
       if (k === 'blend') { l.blend = e.target.value; commit(); return; }
+      if (k === 'font') { l.font = e.target.value; const ff = F.fx ? F.fx.fonts.ready(l.font, l.weight, l.italic) : Promise.resolve(); ff.then(() => commit()); return; }
+      if (k === 'weight') { l.weight = +e.target.value; commit(); return; }
+      if (k === 'lcolor') { l.color = e.target.value; commit(); return; }
+      if (k === 'bgmode') { r.bg.mode = e.target.value; if (r.bg.mode === 'linear' && !r.bg.angle) r.bg.angle = 180; if (r.bg.mode !== 'solid' && r.bg.c2 === r.bg.c1) r.bg.c2 = F.mix(r.bg.c1, F.luminance(r.bg.c1) < .35 ? '#ffffff' : '#000000', .22); commit(); drawBar(); return; }
+      if (k === 'bgc1') { r.bg.c1 = e.target.value; if (r.bg.mode === 'solid') r.bg.c2 = r.bg.c1; commit(); return; }
+      if (k === 'bgc2') { r.bg.c2 = e.target.value; commit(); return; }
+      if (k === 'texture') { r.texture = e.target.value; commit(); return; }
+      if (k === 'bgh') { hBase = null; commit('Canvas height ' + Math.round(r.h / 2) + ' px.'); drawBar(); return; }
       if (k === 'tintc') { l.tint = { color: e.target.value, amount: l.tint && l.tint.amount ? l.tint.amount : .5 }; commit(); drawBar(); return; }
       commit();
       if (k === 'cropzoom') drawBar();
@@ -8374,16 +8587,28 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const ch = e.target.closest('[data-layer]'); if (ch) { active = +ch.dataset.layer; swapOpen = false; drawBar(); drawHandles(); placeBar(); return; }
       const vw = e.target.closest('[data-view]'); if (vw) { api.setDevice(vw.dataset.view); setTimeout(reposition, F.reducedMotion() ? 60 : 420); return; }
       const sw = e.target.closest('[data-swap]'); if (sw) { const it = F.collection.get(sw.dataset.swap), l = L(); const old = nameOf(l); l.src = it.token; l.name = it.name; l.role = it.role; if (it.editorial) l.editorial = true; else delete l.editorial; swapOpen = false; commit('Swapped ' + old + ' for ' + it.name + '. Position, scale and shadow kept.'); drawBar(); return; }
+      const al = e.target.closest('[data-align]'); if (al) { const l0 = L(); if (l0) { l0.align = al.dataset.align; commit(); drawBar(); } return; }
       const b = e.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a, l = L();
+      if (a === 'addtext') return addBasic('text');
+      if (a === 'addrect') return addBasic('rect');
+      if (a === 'addcircle') return addBasic('circle');
+      if (a === 'addimg') return UI.assetPicker({ title: 'Add an image to the canvas', clientId: api.draft.clientId, onPick: m => addImage(m.sample || 'upload:' + m.id, m.name) });
+      if (a === 'upload') return pickFiles();
+      if (a === 'bg') { bgOpen = !bgOpen; drawBar(); placeBar(); return; }
+      if (a === 'tray') { trayOpen = !trayOpen; drawBar(); placeBar(); return; }
+      if (!l) return;
+      if (a === 'italic' || a === 'upper') { l[a] = !l[a]; commit(); drawBar(); return; }
+      if (a === 'tshadow') { l.shadow = { ...l.shadow, on: !l.shadow.on, blur: l.shadow.blur || 30, opacity: l.shadow.opacity || .35, distance: l.shadow.distance || 20 }; commit(); drawBar(); return; }
+      if (a === 'top' || a === 'bottom') { r.layers.splice(active, 1); if (a === 'top') { r.layers.push(l); active = r.layers.length - 1; } else { r.layers.unshift(l); active = 0; } commit(); drawBar(); return; }
       if (a === 'done') return close();
       if (a === 'undo') return api.undo();
       if (a === 'add') return UI.studioPicker({ title: 'Add a prop to this composition', onPick: it => addLayer(it) });
       if (a === 'savearr') { const t = ownerOf(api, path); if (t.owner === api.draft) return F.toast('Save the hero as a template from More tools.'); const s2 = F.library.saveSection(F.clone({ ...t.owner, art: F.clone(r), savedFrom: api.draft.id }), (F.email.plain(t.owner.title || '') || 'Arrangement').replace(/\n/g, ' ').slice(0, 40) + ' · arrangement', api.draft.clientId || F.clients.active().id); F.toast('Saved “' + s2.name + '” to the library and favourites. Insert it from Add → Client assets.'); return; }
       if (a === 'flipX' || a === 'flipY') { l[a] = !l[a]; commit(); drawBar(); return; }
       if (a === 'back' || a === 'fwd') { const j = a === 'back' ? active - 1 : active + 1; if (j < 0 || j >= r.layers.length) return; const t = r.layers[j]; r.layers[j] = l; r.layers[active] = t; active = j; commit(); drawBar(); return; }
-      if (a === 'dup') { if (r.layers.length >= 12) return F.toast('A composition holds up to 12 layers.'); const d = F.clone(l); d.id = 'l' + Math.random().toString(36).slice(2, 7); if (d.fit === 'free') { d.x += .04; d.y += .04; } r.layers.splice(active + 1, 0, d); active++; commit(); drawBar(); return; }
-      if (a === 'del') { const nm = nameOf(l); r.layers.splice(active, 1); active = Math.max(0, active - 1); commit(nm + ' removed.'); drawBar(); return; }
+      if (a === 'dup') return dupActive();
+      if (a === 'del') return removeActive();
       if (a === 'reset') { const st = studioOf(l); if (!st) { l.opacity = 1; l.rot = 0; l.flipX = l.flipY = false; delete l.tint; delete l.crop; } else { const fresh = A.sanitizeLayer(F.collection.layer(st, { id: l.id }), 0); r.layers[active] = fresh; } commit('Layer reset.'); drawBar(); return; }
       if (a === 'mhide') { l.m = { ...(l.m || {}), hidden: !(l.m && l.m.hidden) }; commit(); drawBar(); return; }
       if (a === 'mreset') { delete l.m; commit('Mobile now matches desktop for this layer.'); drawBar(); return; }
@@ -8398,14 +8623,16 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     });
 
     async function addLayer(it, o2 = {}) {
-      if (r.layers.length >= 12) return F.toast('A composition holds up to 12 layers.');
+      if (r.layers.length >= MAX) return F.toast('A canvas holds up to ' + MAX + ' layers.');
       const l = A.sanitizeLayer(F.collection.layer(it), r.layers.length);
+      if (o2.pt) { l.anchor = 'free'; if (l.fit !== 'free') { l.fit = 'free'; l.size = .5; } l.x = o2.pt.x; l.y = o2.pt.y; }
       if (l.anchor === 'product' && !A.productOf(r)) l.anchor = 'free';
       // Backdrops go to the back, light on top, everything else just above the backdrop and under the product.
       let at = r.layers.length;
-      if (it.texture || it.role === 'scene') at = 0;
+      if (o2.pt || isCanvas && !it.texture && it.role !== 'scene') at = r.layers.length;
+      else if (it.texture || it.role === 'scene') at = 0;
       else if (it.role !== 'light') { const p = r.layers.findIndex(x => x.role === 'product'); if (p >= 0 && (it.role === 'fabric' || it.role === 'seat' || it.role === 'stage')) at = p; }
-      if (l.anchor && !['free', 'product'].includes(l.anchor) && l.fit === 'free') { const img = await A.getImage(l.src); A.snap(r, l, img, l.anchor, geo); }
+      if (!o2.pt && l.anchor && !['free', 'product'].includes(l.anchor) && l.fit === 'free') { const img = await A.getImage(l.src); A.snap(r, l, img, l.anchor, geo); }
       r.layers.splice(at, 0, l); active = at;
       commit(it.name + ' added. Adjust it below, or drag it on the canvas.');
       drawBar();
@@ -8414,6 +8641,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     /* ---------- direct manipulation ---------- */
     let drag = null;
     box.addEventListener('pointerdown', async e => {
+      if (e.target.closest('.hgrip')) { e.preventDefault(); drag = { mode: 'height', y: e.clientY, base: { h: r.h, layers: F.clone(r.layers) }, s: box.clientWidth / r.w, moved: false }; dragging = true; box.setPointerCapture(e.pointerId); return; }
       let h = e.target.closest('.hnd'); if (!h) return;
       /* The selected layer wins when overlays (light, shadow plates) cover it; otherwise the topmost non-overlay. */
       if (!e.target.closest('[data-k]')) {
@@ -8431,27 +8659,60 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     });
     box.addEventListener('pointermove', e => {
       if (!drag) return;
+      if (drag.mode === 'height') { drag.moved = true; setHeight(drag.base.h + (e.clientY - drag.y) / drag.s, drag.base); box.style.height = r.h * drag.s + 'px'; placeBar(); draw(); return; }
       const dx = (e.clientX - drag.x) / drag.s, dy = (e.clientY - drag.y) / drag.s; if (Math.abs(dx) + Math.abs(dy) > 1) drag.moved = true;
       const l = L();
       if (drag.mode === 'move') {
         const view = { ...A.view(l, mobile) };
-        const p = A.pinFor(r, view, drag.img, drag.b.cx + dx, drag.b.cy + dy, geo);
+        let cx = drag.b.cx + dx, cy = drag.b.cy + dy, gv = false, gz = false;
+        if (!e.altKey && (view.anchor || 'free') === 'free') { const th = 7 / drag.s; if (Math.abs(cx - r.w / 2) < th) { cx = r.w / 2; gv = true; } if (Math.abs(cy - r.h / 2) < th) { cy = r.h / 2; gz = true; } }
+        guides(gv, gz);
+        const p = A.pinFor(r, view, drag.img, cx, cy, geo);
         if (l.kind === 'photo' && l.w >= .98 && l.size >= .98) { l.fx = F.clamp(drag.v.fx - dx / r.w, 0, 1); l.fy = F.clamp(drag.v.fy - dy / r.h, 0, 1); }
         else { setView('x', +p.x.toFixed(4)); setView('y', +p.y.toFixed(4)); }
       } else if (drag.mode === 'scale') {
         const cx = drag.b.cx, cy = drag.b.cy, d0 = Math.hypot(drag.x - (drag.br.left + cx * drag.s), drag.y - (drag.br.top + cy * drag.s)), d1 = Math.hypot(e.clientX - (drag.br.left + cx * drag.s), e.clientY - (drag.br.top + cy * drag.s));
-        setView('size', +F.clamp(drag.v.size * d1 / Math.max(8, d0), .05, 2).toFixed(3));
+        const kz = d1 / Math.max(8, d0);
+        setView('size', +F.clamp(drag.v.size * kz, l.kind === 'text' ? .01 : .02, l.kind === 'text' ? .4 : 3).toFixed(3));
+        if (!mobile && (l.kind === 'rect' || (l.kind === 'photo' && !(l.w >= .98 && l.size >= .98)))) l.w = +F.clamp(drag.v.w * kz, .02, 3).toFixed(3);
       } else if (drag.mode === 'rot') {
         const cx = drag.br.left + drag.b.cx * drag.s, cy = drag.br.top + drag.b.cy * drag.s;
         setView('rot', Math.round(Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI + 90));
       }
       draw();
     });
-    const end = () => { if (!drag) return; const moved = drag.moved; drag = null; dragging = false; if (moved) commit(); else draw(); };
+    const end = () => { if (!drag) return; const moved = drag.moved, mode = drag.mode; drag = null; dragging = false; guides(false, false); if (moved) commit(mode === 'height' ? 'Canvas height ' + Math.round(r.h / 2) + ' px.' : ''); else draw(); };
+    box.addEventListener('dblclick', e => { const h = e.target.closest('.hnd') || document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains('hnd') && box.contains(x) && r.layers[+x.dataset.i] && r.layers[+x.dataset.i].kind === 'text'); if (!h) return; const i = +h.dataset.i; if (r.layers[i] && r.layers[i].kind === 'text') { e.preventDefault(); active = i; drawBar(); drawHandles(); editText(i); } });
+    box.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); box.classList.add('dropping'); } });
+    box.addEventListener('dragleave', () => box.classList.remove('dropping'));
+    box.addEventListener('drop', e => { const files = [...((e.dataTransfer && e.dataTransfer.files) || [])]; box.classList.remove('dropping'); if (!files.length) return; e.preventDefault(); e.stopPropagation(); uploadFiles(files, ptOf(e)); });
+    /* Asset tray: press a tile and drag it onto the canvas; a plain click adds it in the middle. */
+    bar.addEventListener('pointerdown', e => {
+      const t = e.target.closest('[data-tray]'); if (!t) return;
+      const it = trayList[+t.dataset.tray]; if (!it) return;
+      e.preventDefault();
+      const x0 = e.clientX, y0 = e.clientY; let ghost = null;
+      const mv = ev => {
+        if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 5) { ghost = document.createElement('div'); ghost.className = 'trayghost'; ghost.style.backgroundImage = 'url("' + (it.thumb || '') + '")'; document.body.append(ghost); }
+        if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; box.classList.toggle('dropping', ptOf(ev).inside); }
+      };
+      const up = ev => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); box.classList.remove('dropping');
+        const p = ptOf(ev), wasDrag = !!ghost; if (ghost) ghost.remove();
+        if (wasDrag && !p.inside) return;
+        const pt = wasDrag ? { x: p.x, y: p.y } : null;
+        if (it.st) addLayer(it.st, { pt: pt || { x: .5, y: .5 } }); else addImage(it.src, it.name, pt);
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    });
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     box.addEventListener('keydown', e => {
       const l = L(); if (!l) return; const v = V(), st = e.shiftKey ? .05 : .01;
       if (e.key === 'Escape') { e.preventDefault(); return close(); }
+      if (e.target !== box) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return removeActive(); }
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); return dupActive(); }
+      if (e.key === 'Enter' && l.kind === 'text') { e.preventDefault(); return editText(active); }
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); if (e.key === 'ArrowLeft') setView('x', v.x - st); if (e.key === 'ArrowRight') setView('x', v.x + st); if (e.key === 'ArrowUp') setView('y', v.y - st); if (e.key === 'ArrowDown') setView('y', v.y + st); draw(); kc(); }
       else if (e.key === '+' || e.key === '=') { setView('size', Math.min(2, v.size * 1.05)); draw(); kc(); }
       else if (e.key === '-') { setView('size', Math.max(.05, v.size / 1.05)); draw(); kc(); }
@@ -8461,14 +8722,16 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     const kc = F.debounce(() => commit(), 400);
 
     const onScroll = () => placeBar(), onResize = () => reposition();
+    let roRaf = 0; const ro = window.ResizeObserver ? new ResizeObserver(() => { cancelAnimationFrame(roRaf); roRaf = requestAnimationFrame(() => S && S.box === box && !dragging && reposition()); }) : null;
+    if (ro) { ro.observe(frame); ro.observe(dev); }
     cw.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onResize);
     const outside = e => { if (!S) return; if (box.contains(e.target) || bar.contains(e.target) || e.target.closest('dialog,.sheet,.toast,.addpanel,.studio')) return; if (e.target.closest('#insp') || e.target.closest('.edbar')) return; };
     document.addEventListener('pointerdown', outside, true);
 
     S = {
-      path, reposition, addLayer, box, bar,
+      path, reposition, addLayer, addImage, isCanvas, box, bar,
       focusLayer: id => { const i = r.layers.findIndex(l => l.id === id); if (i >= 0) { active = i; drawBar(); drawHandles(); } },
-      destroy() { cancelAnimationFrame(raf); box.remove(); bar.remove(); cw.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); document.removeEventListener('pointerdown', outside, true); }
+      destroy() { cancelAnimationFrame(raf); if (ro) ro.disconnect(); box.remove(); bar.remove(); cw.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); document.removeEventListener('pointerdown', outside, true); }
     };
     reposition();
     if (!o.quiet) setTimeout(() => box.focus({ preventScroll: true }), 30);
