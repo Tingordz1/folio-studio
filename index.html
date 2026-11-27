@@ -1155,8 +1155,8 @@ window.Folio=window.Folio||{};Folio.assetLibrary={"bottao-morning":{"src":"data:
       const tpl = read(KEYS.templates, []);
       S.templates = Array.isArray(tpl) ? tpl.filter(t => t && Array.isArray(t.blocks)) : [];
       S.trash = read(KEYS.trash, []);
-      if (!Array.isArray(S.trash)) S.trash = [];
-      S.prefs = read(KEYS.prefs, {}) || {};
+      S.trash = Array.isArray(S.trash) ? S.trash.filter(t => t && t.draft && typeof t.draft === 'object') : [];
+      S.prefs = read(KEYS.prefs, {}); if (!S.prefs || typeof S.prefs !== 'object' || Array.isArray(S.prefs)) S.prefs = {};
       S.status = persistent ? 'saved' : 'memory';
     },
     saveDrafts() {
@@ -1480,7 +1480,7 @@ window.Folio=window.Folio||{};Folio.assetLibrary={"bottao-morning":{"src":"data:
   const LEGACY = { grid: 'brief', letter: 'ritual', digest: 'clinic', journal: 'journal', consult: 'consult' };
   F.familyOf = c => (c && F.families[c.family]) ? c.family : (LEGACY[c && c.layout] || 'journal');
   F.purposes = ['Product launch', 'Treatment booking', 'Editorial', 'Clinic news'];
-  F.styles = ['Bold', 'Soft', 'Clinical', 'Warm', 'Airy', 'Dark', 'Luxe', 'Monochrome', 'Fresh', 'Fashion', 'Classic'];
+  F.styleNames = ['Bold', 'Soft', 'Clinical', 'Warm', 'Airy', 'Dark', 'Luxe', 'Monochrome', 'Fresh', 'Fashion', 'Classic'];
 
   F.fontStacks = {
     'Archivo Black': "'Archivo Black','Arial Black',Arial,sans-serif",
@@ -1742,6 +1742,7 @@ window.Folio=window.Folio||{};Folio.assetLibrary={"bottao-morning":{"src":"data:
     SKINBAR, list: [],
     load() {
       let list = read(KEY, null);
+      if (Array.isArray(list)) list = list.filter(c => c && typeof c === 'object' && c.id);
       if (!Array.isArray(list) || !list.length) { list = [defaults()]; write(KEY, list); }
       if (!list.find(c => c.id === SKINBAR)) list.unshift(defaults());
       C.list = list.map(normal);
@@ -6163,11 +6164,19 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     }
     root().innerHTML = shell();
     const view = document.getElementById('view');
-    if (route.name === 'edit') { view.className = ''; UI.editor(view, S.find(route.id)); }
-    else if (route.name === 'templates') { view.className = 'page'; gallery(view); }
-    else if (route.name === 'assets') { view.className = 'page'; UI.assetsPage(view); }
-    else if (route.name === 'reference') { view.className = 'page'; UI.reference(view); }
-    else { view.className = 'page'; UI.home(view); }
+    try {
+      if (route.name === 'edit') { view.className = ''; UI.editor(view, S.find(route.id)); }
+      else if (route.name === 'templates') { view.className = 'page'; gallery(view); }
+      else if (route.name === 'assets') { view.className = 'page'; UI.assetsPage(view); }
+      else if (route.name === 'reference') { view.className = 'page'; UI.reference(view); }
+      else { view.className = 'page'; UI.home(view); }
+    } catch (err) {
+      /* One page failing must never lock the whole app: say what broke and offer a way back. */
+      console.error(err);
+      UI.lastError = err;
+      view.className = 'page';
+      view.innerHTML = '<div class="note" style="max-width:620px;margin:40px auto;padding:22px"><h2 class="h2" style="margin:0 0 8px">This page could not open</h2><p style="margin:0 0 6px">' + esc(String(err && err.message || err)) + '</p><p class="hint" style="margin:0 0 14px">Your drafts are safe. The rest of Folio still works.</p><a class="btn accent sm" href="#/">Go to Home</a></div>';
+    }
     if (route.name !== 'edit') window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', render);
@@ -6190,7 +6199,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
   function gallery(view) {
     view.innerHTML = '<div class="row between"><div><p class="eyebrow">Template gallery · shared by every client</p><h1 class="h-display" style="margin-top:8px">Choose a <em>family.</em></h1><p class="sub">Each family is a distinct visual system. Inspect it on desktop or mobile, then create a draft.</p></div></div>' +
       '<div class="filters"><div class="row"><span class="lbl">Show</span><div class="chips" data-f="fav">' + ['All', 'Favourites', 'Rated'].map(p => '<button class="chip" aria-pressed="' + (p === fFav) + '" data-v="' + p + '">' + (p === 'Favourites' ? '★ ' : '') + p + '</button>').join('') + '</div></div><div class="row"><span class="lbl">Purpose</span><div class="chips" data-f="purpose">' + ['All', ...F.purposes].map(p => '<button class="chip" aria-pressed="' + (p === fPurpose) + '" data-v="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div></div>' +
-      '<div class="row"><span class="lbl">Style</span><div class="chips" data-f="style">' + ['All', ...F.styles].map(p => '<button class="chip" aria-pressed="' + (p === fStyle) + '" data-v="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div></div></div>' +
+      '<div class="row"><span class="lbl">Style</span><div class="chips" data-f="style">' + ['All', ...F.styleNames].map(p => '<button class="chip" aria-pressed="' + (p === fStyle) + '" data-v="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div></div></div>' +
       '<div class="grid lg" id="tpls"></div>';
     const draw = () => {
       const list = F.allTemplates().filter(t => { const m = F.templateMeta(t); return (fPurpose === 'All' || m.purpose === fPurpose) && (fStyle === 'All' || m.style === fStyle) && (fFav === 'All' || (fFav === 'Favourites' ? F.library.isFav('template', t.key) : F.library.rating(t.key) > 0)); })
