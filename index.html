@@ -1101,6 +1101,16 @@ window.Folio=window.Folio||{};Folio.assetLibrary={"bottao-morning":{"src":"data:
   };
 })();
 
+/* Caret at a point inside an element (Chrome and Safari use caretRangeFromPoint, Firefox caretPositionFromPoint). */
+window.Folio.caretAt = (doc, at, el) => {
+  try {
+    let r = null;
+    if (doc.caretRangeFromPoint) r = doc.caretRangeFromPoint(at.x, at.y);
+    else if (doc.caretPositionFromPoint) { const p = doc.caretPositionFromPoint(at.x, at.y); if (p) { r = doc.createRange(); r.setStart(p.offsetNode, p.offset); r.collapse(true); } }
+    return r && el.contains(r.startContainer) ? r : null;
+  } catch (e) { return null; }
+};
+
 </script>
 <script>/* src/core/store.js */
 /* Persistence. Keeps the original storage keys and campaign JSON shape so earlier drafts,
@@ -6673,12 +6683,18 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         const el = e.target.closest('[data-sel]'); if (!el || el.isContentEditable) return;
         /* Click once to select, click the selected text again to type in it (as in Canva and Figma). */
         const txt = e.target.closest('h1[data-sel],h2[data-sel],p[data-sel],a[data-sel],div[data-sel="mast"],div[data-sel="tagline"]');
-        if (txt && txt.dataset.sel === sel && e.detail === 1 && !e.shiftKey) { inlineEdit(txt); return; }
+        /* One click on any text puts the cursor right where you clicked; images and sections are selected for the Inspector. */
+        if (txt && e.detail === 1 && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
+          const at = { x: e.clientX, y: e.clientY };
+          if (txt.dataset.sel !== sel) select(txt.dataset.sel, { from: 'canvas', typing: true });
+          const live = frame.contentDocument.querySelector('[data-sel="' + txt.dataset.sel + '"]') || txt;
+          inlineEdit(live, at); return;
+        }
         select(el.dataset.sel, { from: 'canvas' });
       });
       doc.addEventListener('dblclick', e => {
         const el = e.target.closest('h1[data-sel],h2[data-sel],p[data-sel],a[data-sel],div[data-sel="mast"],div[data-sel="tagline"]');
-        if (el) inlineEdit(el);
+        if (el && !el.isContentEditable) inlineEdit(el);
       });
       doc.addEventListener('keydown', e => keys(e));
       UI.fit(frame); setTimeout(() => { UI.fit(frame); drawInserts(); placeCtx(); }, 400);
@@ -6692,14 +6708,14 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (el) { el.classList.add('is-selected'); if (scroll) { const r = el.getBoundingClientRect(); const top = frame.offsetTop + dev.offsetTop + r.top - 60; if (top < cw.scrollTop || top > cw.scrollTop + cw.clientHeight - 120) cw.scrollTo({ top: Math.max(0, top - 40), behavior: F.reducedMotion() ? 'auto' : 'smooth' }); } }
     }
     /* Direct text editing on the canvas. */
-    function inlineEdit(el) {
+    function inlineEdit(el, at) {
       const path = el.dataset.sel, [owner, field] = resolve(path);
       if (!owner || !['title', 'kicker', 'body', 'sub', 'cta', 'masthead', 'tagline', 'price', 'label', 'caption'].includes(field)) return;
       if (['title', 'kicker', 'body', 'sub', 'label', 'caption'].includes(field) && UI.richEdit) {
         if (UI.richActive) UI.richActive.finish(true);
         snapshot(); $('#ctx').hidden = true;
         const acc = el.querySelector('[data-m="acc"]');
-        UI.richActive = UI.richEdit({ el, frame, host: dev, owner, field, emStyle: acc ? acc.getAttribute('style') : '', done: (changed, markup) => {
+        UI.richActive = UI.richEdit({ el, frame, host: dev, owner, field, at, emStyle: acc ? acc.getAttribute('style') : '', done: (changed, markup) => {
           UI.richActive = null;
           if (changed) { owner[field] = markup; clearGenerated(owner, field); commit({ insp: true }); } else { paint(); placeCtx(); }
         } });
@@ -6707,7 +6723,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       }
       el.textContent = owner[field] || ''; // show raw text, including *emphasis* markers
       el.contentEditable = 'true'; el.focus();
-      const range = frame.contentDocument.createRange(); range.selectNodeContents(el); const s = frame.contentWindow.getSelection(); s.removeAllRanges(); s.addRange(range);
+      const range = (at && F.caretAt(frame.contentDocument, at, el)) || (() => { const r = frame.contentDocument.createRange(); r.selectNodeContents(el); return r; })(); const s = frame.contentWindow.getSelection(); s.removeAllRanges(); s.addRange(range);
       const done = save => {
         el.contentEditable = 'false'; el.removeEventListener('blur', onBlur); el.removeEventListener('keydown', onKey);
         if (save) { owner[field] = el.innerText.replace(/\n{3,}/g, '\n\n').trim(); clearGenerated(owner, field); commit({ insp: true }); } else paint();
@@ -6753,7 +6769,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const sp = stagePathOf(path);
       if (sp && UI.stage) UI.stage.open(api, sp, { quiet: o.from !== 'canvas' }); else if (UI.stage && UI.stage.active && UI.stage.path !== path.split('.')[0]) UI.stage.close();
       const parts = path.split('.'), f = parts[1] === 'items' ? parts[3] : parts[1];
-      if (rowElOf(path) && o.from === 'canvas') focusGroup('[data-rowel="' + rowElOf(path) + '"]');
+      if (o.typing) { /* typing on the canvas: keep the keyboard there, just open the Inspector */ }
+      else if (rowElOf(path) && o.from === 'canvas') focusGroup('[data-rowel="' + rowElOf(path) + '"]');
       else if (f && o.from === 'canvas') focusGroup(f === 'image' ? '[data-act=replace],[data-act=arrange]' : f === 'cta' || f === 'url' ? '[data-k="cta"],[data-k="url"]' : '[data-k="' + (parts[1] === 'items' ? 'items.' + parts[2] + '.' + f : f) + '"]');
       if (window.innerWidth <= 820 && o.from === 'canvas') ed.classList.add('showright');
     }
@@ -7473,7 +7490,9 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else html = (blk ? '<button data-ctx="add">＋ Add below</button><button data-ctx="dup">Duplicate</button><button data-ctx="save">☆ Save</button><button data-ctx="del" aria-label="Delete section">✕</button>' : '<button data-ctx="replace">Replace image</button><button data-ctx="type">Typography</button>');
       bar.innerHTML = html; bar.hidden = false;
       const r = el.getBoundingClientRect();
-      bar.style.left = Math.max(6, Math.min(r.left, frame.clientWidth - bar.offsetWidth - 6)) + 'px';
+      /* Whole sections get the bar at their right edge, so it does not sit on the centred masthead or headline above. */
+      const wholeSection = !f && (blk || parts[0] === 'hero');
+      bar.style.left = Math.max(6, Math.min(wholeSection ? r.right - bar.offsetWidth : r.left, frame.clientWidth - bar.offsetWidth - 6)) + 'px';
       /* Above the element when there is room; otherwise just below it, so the bar never covers what you are about to click. */
       const above = r.top - bar.offsetHeight - 8;
       bar.style.top = (above >= 4 ? above : r.bottom + 8) + 'px';
@@ -7680,13 +7699,13 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
   UI.richSerialize = (el, o) => ser(el, o).replace(/\*\*\*\*|\+\+\+\+/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
   /* el: the element in the canvas iframe; owner/field: where the markup lives; done(save, markup). */
-  UI.richEdit = function ({ el, frame, host, owner, field, emStyle, done }) {
+  UI.richEdit = function ({ el, frame, host, owner, field, emStyle, done, at }) {
     const doc = frame.contentDocument, win = frame.contentWindow;
     const original = String(owner[field] || '');
     el.querySelectorAll('[data-gen]').forEach(n => n.remove());
     el.innerHTML = F.email.rich(original, { edit: true, em: emStyle || 'font-style:italic' });
     el.contentEditable = 'true'; el.spellcheck = true; el.focus();
-    const r0 = doc.createRange(); r0.selectNodeContents(el); r0.collapse(false); const s0 = win.getSelection(); s0.removeAllRanges(); s0.addRange(r0);
+    let r0 = at && F.caretAt(doc, at, el); if (!r0) { r0 = doc.createRange(); r0.selectNodeContents(el); r0.collapse(false); } const s0 = win.getSelection(); s0.removeAllRanges(); s0.addRange(r0);
     doc.execCommand('styleWithCSS', false, false);
 
     const bar = document.createElement('div');
@@ -9718,7 +9737,20 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     if (!app || app.dataset.booted) return;
     app.innerHTML = '<div style="max-width:560px;margin:60px auto;padding:28px;border:1px solid #e1dbd0;border-radius:14px;background:#fbfaf7;font:15px/1.5 system-ui"><h1 style="font:400 30px Georgia,serif;margin:0 0 10px">Folio could not start</h1><p>' + String(err && err.message || err).replace(/[<>&]/g, '') + '</p><p style="color:#7a746a">Your saved drafts are untouched. Try a current version of Chrome, Safari, Edge or Firefox, and open the file directly rather than inside a preview window.</p></div>';
   }
-  window.addEventListener('error', function (e) { if (!document.getElementById('app').dataset.booted) fail(e.error || e.message); });
+  window.addEventListener('error', function (e) { if (!document.getElementById('app').dataset.booted) fail(e.error || e.message); else afterBoot(e.error || e.message); });
+  window.addEventListener('unhandledrejection', function (e) { if (document.getElementById('app').dataset.booted) afterBoot(e.reason); });
+  /* After start-up an error must never leave a blank screen: say what happened and bring the page back. */
+  var lastShown = 0;
+  function afterBoot(err) {
+    var msg = String(err && err.message || err || 'Unknown error');
+    if (/ResizeObserver|Script error\.?$/.test(msg)) return;
+    try { console.error('[Folio]', err); } catch (x) { /* ignore */ }
+    window.__folioErrors = (window.__folioErrors || []).concat([{ at: new Date().toISOString(), msg: msg, where: location.hash }]).slice(-20);
+    var app = document.getElementById('app');
+    if (app && (!app.children.length || !document.getElementById('view'))) { try { Folio.ui.rerender(); } catch (x) { /* ignore */ } }
+    if (Date.now() - lastShown < 4000) return; lastShown = Date.now();
+    try { Folio.toast('Something went wrong: ' + msg.slice(0, 140) + '. Your work is saved.', { action: 'Reload', onAction: function () { location.reload(); } }); } catch (x) { /* ignore */ }
+  }
   try {
     if (!window.Folio || !Folio.ui || !Folio.ui.start) throw new Error('Some Folio files did not load.');
     Folio.ui.start();
