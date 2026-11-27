@@ -9048,9 +9048,12 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
   C.signInWithGoogle = () => { location.href = URL_ + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname); };
   const back = (() => {
     const h = location.hash || '';
-    if (!/(^#|&)(access_token|error_description)=/.test(h)) return null;
-    const q = new URLSearchParams(h.slice(1));
-    try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch (e) { location.hash = '#/'; }
+    const qs = new URLSearchParams(location.search);
+    let q = null;
+    if (/(^#|&)(access_token|error_description)=/.test(h)) q = new URLSearchParams(h.slice(1));
+    else if (qs.get('error_description')) q = qs;
+    if (!q) return null;
+    try { history.replaceState(null, '', location.pathname + '#/'); } catch (e) { location.hash = '#/'; }
     return q;
   })();
   C.oauthDone = back ? (async () => {
