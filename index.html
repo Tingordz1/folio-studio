@@ -646,6 +646,27 @@ dialog.sheet.wide{width:min(980px,calc(100vw - 32px));max-width:none}
 .ksync{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--line,#ddd);border-radius:10px}
 .kmem{list-style:none;padding:0;margin:6px 0 12px;display:grid;gap:6px}.kmem li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px}
 
+/* M6 inbox check */
+.ib-dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--ok)}.ib-dot[data-s=minor]{background:var(--warn)}.ib-dot[data-s=issue]{background:var(--err)}
+.ib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.ib-card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.ib-card header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.ib-card header div{flex:1;min-width:0}.ib-card header b{display:block;font-size:14px}.ib-card header small{color:var(--muted);font-size:11.5px}
+.ib-st[data-s=good]{background:#e5f1e8;color:var(--ok)}.ib-st[data-s=minor]{background:#fbf0dc;color:var(--warn)}.ib-st[data-s=issue]{background:#f8e3de;color:var(--err)}
+.ib-card ul{list-style:none;margin:0;padding:4px 0}
+.ib-card li{display:flex;gap:10px;align-items:flex-start;padding:9px 14px 9px 26px;position:relative;font-size:12.5px}
+.ib-card li::before{content:'';position:absolute;left:12px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.ib-card li[data-l=minor]::before{background:var(--warn)}.ib-card li[data-l=issue]::before{background:var(--err)}
+.ib-card li div{flex:1;min-width:0}.ib-card li p{margin:2px 0 0;color:var(--ink-2)}.ib-card li small{display:block;color:var(--muted);margin-top:2px}
+.ib-panes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.ib-panes.one{grid-template-columns:minmax(0,600px);justify-content:center}
+.ib-pane{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.ib-pane figcaption{padding:9px 12px;border-bottom:1px solid var(--line);background:var(--surface-2)}.ib-pane figcaption b{display:block;font-size:13px}.ib-pane figcaption small{color:var(--muted);font-size:11px;line-height:1.35;display:block}
+.ib-scale{overflow:hidden;position:relative}
+.ib-sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line-2);vertical-align:-2px}
+@media (max-width:760px){.ib-panes{grid-template-columns:1fr}}
+.ib-alt{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:#fff}.ib-altrow{display:flex;gap:12px;align-items:center;padding:6px 0}.ib-altrow img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex:none;background:var(--sunk)}.ib-altrow span{flex:1;display:grid;gap:4px;font-size:12.5px}
+@media (max-width:640px){.ibsheet .hd{flex-wrap:wrap}.ibsheet .hd>.row{width:100%;justify-content:space-between}}
+
 </style>
 </head>
 <body>
@@ -4297,6 +4318,250 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
 })();
 
 </script>
+<script>/* src/render/inbox.js */
+/* M6: inbox compatibility checker, dark-mode simulation and images-off preview.
+   Everything here runs on the same HTML as the Klaviyo export. The rules describe well-documented
+   client behaviour (Gmail clipping and style limits, Outlook for Windows' Word engine, image
+   blocking, dark-mode colour changes). They are a simulation, not a screenshot service: a Klaviyo
+   test send to real inboxes is still the final check. */
+(function () {
+  'use strict';
+  const F = window.Folio;
+  const I = F.inbox = {};
+
+  I.clients = [
+    { key: 'gmail', name: 'Gmail', sub: 'Web, iPhone and Android apps' },
+    { key: 'outlook', name: 'Outlook for Windows', sub: 'Classic desktop app (Word engine)' },
+    { key: 'apple', name: 'Apple Mail', sub: 'iPhone, iPad and Mac' },
+    { key: 'outlookweb', name: 'Outlook.com and new Outlook', sub: 'Web, new Windows app, phone apps' },
+    { key: 'yahoo', name: 'Yahoo and AOL', sub: 'Web and apps' }
+  ];
+  I.darkModes = [
+    { key: 'none', name: 'No change', who: 'Apple Mail (this email asks for light colours), Gmail on a computer, Yahoo on the web' },
+    { key: 'partial', name: 'Partial change', who: 'Outlook.com, new Outlook, Outlook phone apps, Gmail on Android' },
+    { key: 'full', name: 'Full change', who: 'Gmail on iPhone, Outlook for Windows (Microsoft 365) in dark mode' }
+  ];
+
+  /* ---------- colour helpers ---------- */
+  const parse = s => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const v = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+  const hex = o => '#' + [o.r, o.g, o.b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+  const lum = o => { const f = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * f(o.r) + .7152 * f(o.g) + .0722 * f(o.b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  function toHsl({ r, g, b }) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0; const l = (mx + mn) / 2; if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return { h, s, l }; }
+  function fromHsl({ h, s, l }) { if (!s) return { r: l * 255, g: l * 255, b: l * 255 }; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; const t = x => { x = (x + 1) % 1; return x < 1 / 6 ? p + (q - p) * 6 * x : x < .5 ? q : x < 2 / 3 ? p + (q - p) * (2 / 3 - x) * 6 : p; }; return { r: t(h + 1 / 3) * 255, g: t(h) * 255, b: t(h - 1 / 3) * 255 }; }
+  /* Dark-mode colour maps. Clients do not publish their formulas; these follow the observed pattern:
+     light backgrounds become near-black, dark text becomes near-white, hue is kept and saturation softened. */
+  const darkBg = o => { const c = toHsl(o); return fromHsl({ h: c.h, s: c.s * .55, l: .07 + (1 - c.l) * .22 }); };
+  const lightInk = o => { const c = toHsl(o); return fromHsl({ h: c.h, s: c.s * .7, l: .78 + (1 - c.l) * .17 }); };
+  /* Full change: lightness is mirrored (white becomes near-black, near-black becomes near-white, mid tones stay mid). */
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const flipBg = o => { const c = toHsl(o); return fromHsl({ h: c.h, s: c.s * .6, l: clamp(1 - c.l, .08, .94) }); };
+  const flipInk = o => { const c = toHsl(o); return fromHsl({ h: c.h, s: c.s * .7, l: clamp(1 - c.l, .06, .95) }); };
+  I.colour = { parse, hex, ratio, darkBg, lightInk };
+
+  /* ---------- frames ---------- */
+  function frame(width, visible) {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-same-origin'); f.title = 'Email preview';
+    if (!visible) { f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + width + 'px;height:800px;border:0;visibility:hidden'; document.body.append(f); }
+    return f;
+  }
+  const load = (f, html) => new Promise(res => { f.onload = () => res(f); f.srcdoc = html; });
+  I.load = load;
+
+  /* Background behind an element: first ancestor with an opaque colour (or bgcolor attribute). */
+  function bgOf(el, win) {
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const o = parse(win.getComputedStyle(n).backgroundColor); if (o && o.a > .5) return o;
+      const a = n.getAttribute && n.getAttribute('bgcolor'); if (a && /^#[0-9a-f]{6}$/i.test(a)) return parse('rgb(' + [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)).join(',') + ')');
+    }
+    return { r: 255, g: 255, b: 255, a: 1 };
+  }
+
+  /* Recolour a rendered email in place as a dark-mode client would. Images are left alone, as they are in real clients. */
+  I.darken = (doc, mode) => {
+    if (mode === 'none') return;
+    const win = doc.defaultView, all = [...doc.body.querySelectorAll('*')], plan = [];
+    const bodyBg = parse(win.getComputedStyle(doc.body).backgroundColor);
+    all.concat(doc.body).forEach(el => {
+      if (el.tagName === 'IMG') return;
+      const cs = win.getComputedStyle(el), bg = parse(cs.backgroundColor), ink = parse(cs.color), p = {};
+      if (bg && bg.a > .05) { if (mode === 'full') p.bg = flipBg(bg); else if (lum(bg) > .35) p.bg = darkBg(bg); }
+      const attr = el.getAttribute('bgcolor');
+      if (attr && /^#[0-9a-f]{6}$/i.test(attr)) { const o = parse('rgb(' + [1, 3, 5].map(i => parseInt(attr.substr(i, 2), 16)).join(',') + ')'); const n = mode === 'full' ? flipBg(o) : lum(o) > .35 ? darkBg(o) : null; if (n) p.attr = hex(n); }
+      if (ink && el.childNodes.length) { if (mode === 'full') p.ink = flipInk(ink); else if (lum(ink) < .3) p.ink = lightInk(ink); }
+      ['Top', 'Right', 'Bottom', 'Left'].forEach(s => { const w = parseFloat(cs['border' + s + 'Width']); if (w > 0) { const b = parse(cs['border' + s + 'Color']); if (b && b.a > .05 && (mode === 'full' || lum(b) > .35)) (p.borders = p.borders || []).push([s.toLowerCase(), hex(mode === 'full' ? flipBg(b) : darkBg(b))]); } });
+      if (p.bg || p.ink || p.attr || p.borders) plan.push([el, p]);
+    });
+    plan.forEach(([el, p]) => {
+      if (p.bg) el.style.setProperty('background-color', hex(p.bg), 'important');
+      if (p.attr) el.setAttribute('bgcolor', p.attr);
+      if (p.ink) el.style.setProperty('color', hex(p.ink), 'important');
+      (p.borders || []).forEach(([s, v]) => el.style.setProperty('border-' + s + '-color', v, 'important'));
+    });
+    if (!bodyBg || bodyBg.a < .05) doc.body.style.setProperty('background-color', mode === 'full' ? '#121212' : '#1b1b1b', 'important');
+  };
+
+  /* Replace every image with its alt text, the way Outlook and many work inboxes show an email before
+     the reader clicks "Download pictures". Background images vanish too. */
+  I.imagesOff = doc => {
+    doc.querySelectorAll('img').forEach(img => {
+      const w = img.getBoundingClientRect().width || +img.getAttribute('width') || 120, h = img.getBoundingClientRect().height || +img.getAttribute('height') || 40;
+      const box = doc.createElement('div'), alt = (img.getAttribute('alt') || '').trim();
+      box.textContent = alt;
+      box.style.cssText = 'box-sizing:border-box;display:inline-block;vertical-align:top;width:' + Math.round(w) + 'px;max-width:100%;height:' + Math.round(Math.min(h, alt ? Math.max(40, h) : h)) + 'px;border:1px dashed #b9b9b9;background:#f3f3f3;color:#555;font:13px/1.4 Arial,sans-serif;padding:8px;overflow:hidden;text-align:left';
+      img.replaceWith(box);
+    });
+    doc.querySelectorAll('*').forEach(el => { if (/url\(/.test(el.style.backgroundImage || '')) el.style.backgroundImage = 'none'; el.removeAttribute('background'); });
+  };
+
+  /* Average colour of an image's visible pixels, and how much of it is transparent. */
+  async function inkOfImage(src) {
+    try {
+      const img = await F.loadImage(src), w = Math.min(160, img.naturalWidth), h = Math.max(1, Math.round(img.naturalHeight * w / img.naturalWidth));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+      const d = x.getImageData(0, 0, w, h).data; let r = 0, g = 0, b = 0, n = 0, clear = 0;
+      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 40) { clear++; continue; } r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+      return n ? { ink: { r: r / n, g: g / n, b: b / n }, clear: clear / (d.length / 4) } : null;
+    } catch (e) { return null; }
+  }
+
+  /* ---------- the checker ---------- */
+  I.run = async c => {
+    const prep = await F.prepare(c);
+    const preview = F.email.render(c, { images: prep.images, preview: true, editable: true });
+    const names = Object.fromEntries(Object.keys(prep.images).map(k => [k, prep.images[k].hosted ? prep.images[k].src : 'images/x.jpg']));
+    const exportHtml = F.email.render(c, { images: Object.fromEntries(Object.keys(prep.images).map(k => [k, { ...prep.images[k], src: names[k], mobile: prep.images[k].mobile ? { ...prep.images[k].mobile, src: 'images/x-mobile.jpg' } : undefined }])) });
+    const notes = Object.fromEntries(I.clients.map(k => [k.key, []]));
+    const note = (keys, level, title, why, path, fix) => [].concat(keys).forEach(k => notes[k].push({ level, title, why, path: path || null, fix: fix || null }));
+    const label = p => (p && F.score && F.score.label) ? F.score.label(c, p) : '';
+
+    /* Size and code limits, measured on the export HTML. */
+    const kb = new Blob([exportHtml]).size / 1024;
+    if (kb > 102) note('gmail', 'issue', 'Gmail will clip this email (' + Math.round(kb) + ' KB)', 'Gmail hides everything after about 102 KB behind “View entire message”, including the unsubscribe link and part of your content.', 'campaign');
+    else if (kb > 90) note('gmail', 'minor', 'Close to Gmail’s clipping size (' + Math.round(kb) + ' KB of 102 KB)', 'Klaviyo adds tracking to links, which makes the sent email a little larger. Removing a section gives headroom.', 'campaign');
+    const styleKb = [...exportHtml.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].reduce((s, m) => s + m[1].length, 0) / 1024;
+    if (styleKb > 16) note('gmail', 'issue', 'Style block is ' + styleKb.toFixed(1) + ' KB', 'Gmail removes all styles in the head when they pass about 16 KB, which turns off the mobile layout.', null);
+    if (!/name="x-apple-disable-message-reformatting"/.test(exportHtml)) note('apple', 'minor', 'Apple Mail may rescale the email', 'Without the reformatting tag, iOS Mail can shrink or zoom the layout.', null);
+
+    const desk = frame(600), mob = frame(390), result = { notes, kb, styleKb, images: { total: 0, missingAlt: 0, share: 0, transparentDark: [] } };
+    try {
+      await Promise.all([load(desk, preview), load(mob, preview)]);
+      const dd = desk.contentDocument, dw = desk.contentWindow;
+
+      /* Fonts: web fonts load in Apple Mail and some Outlook apps; elsewhere the fallback shows. */
+      const fams = new Map();
+      dd.querySelectorAll('h1,h2,h3,p,a,td,span,div').forEach(el => { if (!el.textContent.trim()) return; const stack = dw.getComputedStyle(el).fontFamily.split(',').map(s => s.trim().replace(/^["']|["']$/g, '')); if (stack.length) fams.set(stack[0], stack.find((s, i) => i > 0 && !/^(serif|sans-serif|monospace|cursive)$/i.test(s)) || stack[1] || 'a system font'); });
+      const web = [...fams].filter(([f]) => !/^(Arial|Helvetica|Georgia|Times New Roman|Verdana|Tahoma|Trebuchet MS|Courier New|Segoe UI|-apple-system|system-ui|serif|sans-serif)$/i.test(f));
+      if (web.length) {
+        const txt = web.map(([f, fb]) => f + ' → ' + fb).join(', ');
+        note('gmail', 'minor', 'Web fonts show as their fallback', 'Gmail does not load web fonts, so readers see: ' + txt + '. Words baked into artwork are not affected.', null);
+        note('outlook', 'minor', 'Web fonts show as their fallback', 'Outlook for Windows ignores web fonts and uses the next font in the list: ' + txt + '.', null);
+        note('yahoo', 'minor', 'Web fonts show as their fallback', 'Yahoo and AOL do not load web fonts: ' + txt + '.', null);
+        note('outlookweb', 'minor', 'Web fonts may show as their fallback', 'Outlook.com and new Outlook load some web fonts but not all: ' + txt + '.', null);
+      }
+
+      /* Images. */
+      const imgs = [...dd.querySelectorAll('img')], page = dd.documentElement.scrollHeight * 600;
+      let area = 0, noWidth = 0, svg = 0, gif = 0;
+      imgs.forEach(im => {
+        const r = im.getBoundingClientRect(); area += r.width * r.height; result.images.total++;
+        if (!im.getAttribute('width')) noWidth++;
+        if (/\.svg(\?|$)|^data:image\/svg/i.test(im.getAttribute('src') || '')) svg++;
+      });
+      Object.values(prep.images).forEach(im => { if (im.animated) gif++; });
+      const share = page ? area / page : 0; result.images.share = share;
+      if (svg) note(['gmail', 'outlook', 'yahoo'], 'issue', svg + ' SVG image' + (svg > 1 ? 's' : '') + ' will not show', 'Gmail, Outlook for Windows and Yahoo do not display SVG. Use PNG or JPEG.', null);
+      if (noWidth) note('outlook', 'issue', noWidth + ' image' + (noWidth > 1 ? 's have' : ' has') + ' no width attribute', 'Outlook for Windows ignores CSS widths on images and shows them at full file size, which breaks the layout.', null);
+      if (gif) note('outlook', 'minor', 'Animated GIFs show only their first frame', 'Make sure the first frame of each GIF works on its own, with the key message visible.', null);
+      result.images.altSlots = F.slotsOf(c).filter(s => !(s.owner && ['fade', 'touch', 'spacer'].includes(s.owner.type)) && !s.logo && prep.images[s.id] && !String(s.alt || '').trim()).map(s => ({ id: s.id, path: s.path, label: s.label, src: prep.images[s.id].src }));
+      result.images.missingAlt = result.images.altSlots.length;
+      const alt = result.images.missingAlt;
+      if (alt) note(['outlook', 'outlookweb', 'gmail', 'apple', 'yahoo'], 'issue', alt + ' image' + (alt > 1 ? 's have' : ' has') + ' no description (alt text)', 'When images are blocked, or for screen-reader users, these show as blank boxes. Add descriptions in the Images off tab.', result.images.altSlots[0].path);
+      if (share > .6) note('outlook', 'issue', Math.round(share * 100) + '% of the email is images', 'Outlook for Windows blocks images until the reader allows them, so most of this email arrives as empty boxes. See the Images off preview.', null);
+      else if (share > .4) note('outlook', 'minor', Math.round(share * 100) + '% of the email is images', 'With images blocked, a large part of the email is empty boxes. Check the Images off preview reads well.', null);
+
+      /* CSS that the Word engine in Outlook for Windows drops. */
+      let radius = 0, bgImg = 0, grad = 0, shadow = 0, flex = 0;
+      dd.querySelectorAll('*').forEach(el => {
+        const s = el.getAttribute('style') || '';
+        if (/border-radius\s*:\s*[1-9]/.test(s) && el.tagName !== 'A') radius++;
+        if (/background(-image)?\s*:[^;]*url\(/.test(s)) bgImg++;
+        if (/linear-gradient|radial-gradient/.test(s)) grad++;
+        if (/box-shadow/.test(s)) shadow++;
+        if (/display\s*:\s*(flex|grid)/.test(s)) flex++;
+      });
+      if (radius) note('outlook', 'minor', 'Rounded corners show square', radius + ' card or image corner' + (radius > 1 ? 's are' : ' is') + ' rounded with CSS, which Outlook for Windows ignores. Buttons are drawn separately for Outlook and keep their shape.', null);
+      if (bgImg || grad) note('outlook', 'minor', 'Background images and gradients show as plain colour', 'Outlook for Windows shows the solid background colour instead. Folio sets one behind each, so text stays readable.', null);
+      if (shadow) note('outlook', 'minor', 'Shadows are not shown', 'Outlook for Windows drops box shadows.', null);
+      if (flex) note(['outlook', 'gmail'], 'issue', 'Layout uses flexbox or grid', 'These are not reliable in email; tables are needed.', null);
+
+      /* Apple Mail turns dates, times, phone numbers and addresses into links. */
+      const body = dd.body.textContent;
+      if (/(\+?\d[\d\s().-]{7,}\d)|\b\d{1,2}(:\d{2})?\s?(am|pm)\b|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/i.test(body)) note('apple', 'minor', 'Dates, times or phone numbers become links', 'Apple Mail underlines them in its own blue. The colour of your text may change in those spots.', null);
+
+      /* Dark mode: simulate each pattern and measure what breaks. */
+      result.dark = {};
+      const lightMap = new Map();
+      dd.querySelectorAll('[data-sel]').forEach(el => { if (el.tagName === 'IMG' || el.tagName === 'TD' || !el.textContent.trim() || lightMap.has(el.dataset.sel)) return; const fg = parse(dw.getComputedStyle(el).color); if (fg) lightMap.set(el.dataset.sel, ratio(fg, bgOf(el, dw))); });
+      for (const m of I.darkModes) {
+        if (m.key === 'none') continue;
+        const f = frame(600); try {
+          await load(f, preview); I.darken(f.contentDocument, m.key);
+          result.dark[m.key] = await darkFindings(c, f.contentDocument, prep, lightMap);
+        } finally { f.remove(); }
+      }
+      const dp = result.dark.partial || [], df = result.dark.full || [];
+      const text = list => list.filter(x => x.kind === 'text').length, logo = list => list.filter(x => x.kind === 'image').length;
+      if (text(dp)) note('outlookweb', 'issue', text(dp) + ' piece' + (text(dp) > 1 ? 's' : '') + ' of text hard to read in dark mode', 'Outlook.com and the Outlook apps darken light backgrounds and lighten dark text. See the Dark mode tab.', dp.find(x => x.kind === 'text').path);
+      if (logo(dp)) note('outlookweb', 'issue', 'A transparent image may disappear in dark mode', 'Dark artwork on a transparent background sits on the darkened section. See the Dark mode tab.', dp.find(x => x.kind === 'image').path);
+      if (text(df)) note('gmail', 'issue', text(df) + ' piece' + (text(df) > 1 ? 's' : '') + ' of text hard to read in Gmail’s iPhone dark mode', 'The Gmail iPhone app inverts all colours. See the Dark mode tab.', df.find(x => x.kind === 'text').path);
+      if (logo(df)) note(['gmail', 'outlook'], 'issue', 'A transparent image may disappear in full dark mode', 'Gmail on iPhone and Outlook for Windows invert the background behind it. See the Dark mode tab.', df.find(x => x.kind === 'image').path);
+      if (!text(dp) && !logo(dp) && !text(df) && !logo(df)) note(['gmail', 'outlookweb'], 'good', 'Reads well in simulated dark mode', 'No low-contrast text or vanishing images found in the partial or full colour change.', null);
+      note('apple', 'good', 'Keeps your colours in dark mode', 'This email tells Apple Mail it is designed in light colours, so Apple Mail shows it as designed.', null);
+    } finally { desk.remove(); mob.remove(); }
+
+    /* Links: Klaviyo needs real https links and an unsubscribe link in every client. */
+    const pf = await F.exporter.preflight(c);
+    const dead = pf.filter(x => x.level === 'error' && /needs an https/.test(x.text));
+    if (dead.length) note(['gmail', 'outlook', 'apple', 'outlookweb', 'yahoo'], 'issue', dead.length + ' button' + (dead.length > 1 ? 's have' : ' has') + ' no link', dead[0].text, dead[0].target);
+    if (!/unsubscribe_link/.test(exportHtml)) note(['gmail', 'outlook', 'apple', 'outlookweb', 'yahoo'], 'issue', 'No unsubscribe link', 'Gmail and Yahoo require a working unsubscribe link from bulk senders.', 'footer');
+
+    result.clients = I.clients.map(k => {
+      const n = notes[k.key].map(x => ({ ...x, where: x.path ? label(x.path) : '' }));
+      const issues = n.filter(x => x.level === 'issue').length, minors = n.filter(x => x.level === 'minor').length;
+      return { ...k, notes: n.sort((a, b) => rank(a) - rank(b)), issues, minors, status: issues ? 'issue' : minors ? 'minor' : 'good' };
+    });
+    result.preview = preview;
+    result.at = Date.now();
+    return result;
+  };
+  const rank = x => ({ issue: 0, minor: 1, good: 2 }[x.level]);
+  function firstMissingAlt(doc) { const im = [...doc.querySelectorAll('img')].find(i => !(i.getAttribute('alt') || '').trim() && i.getBoundingClientRect().width > 40); return im ? (im.dataset.sel || (im.closest('[data-sel]') || {}).dataset?.sel || null) : null; }
+
+  /* Measure a darkened document: text below 4.5:1 (3:1 when large) and transparent images that blend in. */
+  async function darkFindings(c, doc, prep, lightMap) {
+    const win = doc.defaultView, out = [], seen = new Set();
+    doc.querySelectorAll('[data-sel]').forEach(el => {
+      if (el.tagName === 'IMG' || el.tagName === 'TD' || !el.textContent.trim() || el.closest('[data-gen]')) return;
+      const path = el.dataset.sel; if (seen.has(path)) return; seen.add(path);
+      const cs = win.getComputedStyle(el), fg = parse(cs.color), bg = bgOf(el, win); if (!fg) return;
+      const size = parseFloat(cs.fontSize), large = size >= 24 || (+cs.fontWeight >= 600 && size >= 18.6), need = large ? 3 : 4.5, r = ratio(fg, bg);
+      const was = lightMap.has(path) ? lightMap.get(path) : 21;
+      /* Only colour changes made by dark mode count here; text that is already low-contrast in light mode is the Design review's job. */
+      if (r < need && (was >= need || r < was - .5)) out.push({ kind: 'text', path, ratio: r, was, need, fg: hex(fg), bg: hex(bg), text: el.textContent.trim().slice(0, 40) });
+    });
+    for (const img of doc.querySelectorAll('img')) {
+      const src = img.getAttribute('src') || ''; if (!/^data:image\/(png|gif|webp)/i.test(src) && !/\.(png|gif)(\?|$)/i.test(src)) continue;
+      const info = await inkOfImage(src); if (!info || info.clear < .08) continue;
+      const bg = bgOf(img.parentElement, win), r = ratio(info.ink, bg);
+      if (r < 1.8) out.push({ kind: 'image', path: img.dataset.sel || (img.closest('[data-sel]') || {}).dataset?.sel || null, ratio: r, bg: hex(bg), ink: hex(info.ink), alt: img.getAttribute('alt') || '' });
+    }
+    return out;
+  }
+})();
+
+</script>
 <script>/* src/legacy/slice.js */
 (() => {
   'use strict';
@@ -6340,7 +6605,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       '<button class="btn sm icon" data-act="undo" title="Undo (⌘Z)" aria-label="Undo">↶</button><button class="btn sm icon" data-act="redo" title="Redo (⇧⌘Z)" aria-label="Redo">↷</button>' +
       '<div class="seg" role="group" aria-label="Preview device"><button data-dev="desktop" aria-pressed="' + (device === 'desktop') + '">Desktop</button><button data-dev="mobile" aria-pressed="' + (device === 'mobile') + '">Mobile</button></div>' +
       '<button class="btn sm scorechip" data-act="score" title="Design review" aria-label="Design review"><span id="scoreval">··</span><small>/100</small></button>' +
-      '<button class="btn sm" data-act="review" title="Review the whole email (R)">Review email</button>' +
+      '<button class="btn sm" data-act="review" title="Review the whole email (R)">Review email</button><button class="btn sm" data-act="inbox" title="Inbox check: Gmail, Outlook, Apple Mail, dark mode and images off">Inbox check</button>' +
       '<button class="btn sm" data-act="comments" title="Comments and approval (C)">Comments<span class="cmtn" id="cmtn"></span></button>' +
       '<details class="hide-n" style="position:relative"><summary class="btn sm">More tools</summary><div class="note" style="position:absolute;right:0;top:36px;z-index:20;display:grid;gap:4px;width:230px;background:#fff;box-shadow:var(--shadow-2)">' +
       '<button class="btn sm ghost" data-act="cloud">Folio Cloud: sync &amp; team…</button><button class="btn sm ghost" data-act="versions">Versions…</button><button class="btn sm ghost" data-act="findreplace">Find and replace… <small>⇧⌘F</small></button><button class="btn sm ghost" data-act="reviewfile">Download review file</button><button class="btn sm ghost" data-act="claudecopy">Write copy with Claude</button><button class="btn sm ghost" data-act="tool:draft">Draft copy (Folio 1)</button><button class="btn sm ghost" data-act="tool:image">Image &amp; GIF studio (Folio 1)</button><button class="btn sm ghost" data-act="tool:catalog">Product catalogue</button><button class="btn sm ghost" data-act="tool:slice">Split artwork (seam)</button><button class="btn sm ghost" data-act="wire">Wireframe view</button><button class="btn sm ghost" data-act="dup">Duplicate campaign</button><button class="btn sm ghost" data-act="copyclient">Copy to another client…</button><button class="btn sm ghost" data-act="saveTemplate">Save as template</button><button class="btn sm ghost" data-act="backup">Download backup</button></div></details>' +
@@ -7056,6 +7321,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (a === 'backup') F.download(F.slug(c.name) + '.folio.json', 'application/json', S.backupOne(c));
       else if (a === 'saveTemplate') { const t = F.clone(c); delete t.id; S.templates.push(t); S.saveTemplates() ? F.toast('Saved to the template gallery.') : F.toast('Storage is full. Download a backup instead.'); }
       else if (a === 'comments') UI.commentsSheet(api);
+      else if (a === 'inbox') UI.inboxSheet(api);
       else if (a === 'versions') { b.closest('details').open = false; UI.versionsSheet(api); }
       else if (a === 'findreplace') { b.closest('details').open = false; UI.findReplace(api); }
       else if (a === 'reviewfile') { b.closest('details').open = false; UI.reviewFile(c); }
@@ -8368,6 +8634,77 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       (pkg.prep.warnings.length ? '<p class="note" style="margin-top:10px">' + pkg.prep.warnings.map(esc).join('<br>') + '</p>' : '');
     d.querySelector('[data-act=html]').disabled = false;
     d.querySelector('[data-act=zip]').disabled = !pkg.zip;
+  };
+})();
+
+</script>
+<script>/* src/ui/inboxcheck.js */
+/* M6 UI: Inbox check sheet with three tabs: client-by-client checks, dark-mode simulation and images off. */
+(function () {
+  'use strict';
+  const F = window.Folio, UI = F.ui, esc = F.esc;
+  const dot = s => '<span class="ib-dot" data-s="' + s + '" aria-hidden="true"></span>';
+  const word = s => ({ issue: 'Needs attention', minor: 'Small differences', good: 'Looks right' }[s]);
+
+  UI.inboxSheet = api => {
+    const c = api.draft;
+    const d = UI.sheet('<div class="hd"><div><h2 class="h2">Inbox check</h2><p class="hint" style="margin:2px 0 0">How this email behaves in the main inboxes, checked on the same HTML as the Klaviyo export.</p></div><div class="row"><div class="seg sm" role="tablist" aria-label="Inbox check views"><button role="tab" data-tab="clients" aria-pressed="true">Inboxes</button><button role="tab" data-tab="dark" aria-pressed="false">Dark mode</button><button role="tab" data-tab="off" aria-pressed="false">Images off</button></div><button class="btn ghost icon" data-close aria-label="Close">✕</button></div></div><div class="bd" id="ibbd"><p class="hint">Checking the email in five inboxes and two dark modes…</p></div>', 'wide ibsheet');
+    const bd = d.querySelector('#ibbd');
+    let res = null, tab = 'clients';
+    const show = path => { if (!path) return; d.close(); api.select(path === 'campaign' ? 'campaign' : path); };
+
+    function drawClients() {
+      const total = new Set(res.clients.flatMap(k => k.notes.filter(n => n.level === 'issue').map(n => n.title))).size;
+      bd.innerHTML = '<p class="note" style="margin-bottom:14px">' + (total ? '<b>' + total + ' thing' + (total > 1 ? 's' : '') + ' to fix</b> before sending. ' : '<b>No blocking problems found.</b> ') + 'Size ' + Math.round(res.kb) + ' KB of Gmail’s 102 KB · ' + res.images.total + ' image' + (res.images.total === 1 ? '' : 's') + ' (' + Math.round(res.images.share * 100) + '% of the email’s area). This is a simulation based on how each inbox is documented to behave; send a Klaviyo test to Gmail and Outlook for the final check.</p>' +
+        '<div class="ib-grid">' + res.clients.map(k => '<section class="ib-card" data-s="' + k.status + '"><header>' + dot(k.status) + '<div><b>' + esc(k.name) + '</b><small>' + esc(k.sub) + '</small></div><span class="tag ib-st" data-s="' + k.status + '">' + word(k.status) + '</span></header>' +
+          '<ul>' + k.notes.map(n => '<li data-l="' + n.level + '"><div><b>' + esc(n.title) + '</b><p>' + esc(n.why) + '</p>' + (n.where ? '<small>' + esc(n.where) + '</small>' : '') + '</div>' + (n.path ? '<button class="btn sm" data-go="' + esc(n.path) + '">Show</button>' : '') + '</li>').join('') + (k.notes.length ? '' : '<li data-l="good"><div><b>No known problems</b></div></li>') + '</ul></section>').join('') + '</div>';
+    }
+
+    async function pane(mode, title, who, width) {
+      const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-same-origin'); f.title = title + ' preview'; f.style.cssText = 'width:600px;height:900px;border:0;transform-origin:0 0;pointer-events:none';
+      return { html: '<figure class="ib-pane"><figcaption><b>' + esc(title) + '</b><small>' + esc(who) + '</small></figcaption><div class="ib-scale" data-m="' + mode + '"></div></figure>', mount: async host => { host.append(f); await F.inbox.load(f, res.preview); if (mode === 'off') F.inbox.imagesOff(f.contentDocument); else F.inbox.darken(f.contentDocument, mode); const s = width / 600, h = f.contentDocument.documentElement.scrollHeight; f.style.height = h + 'px'; f.style.transform = 'scale(' + s + ')'; host.style.height = Math.ceil(h * s) + 'px'; } };
+    }
+
+    async function drawDark() {
+      const w = Math.max(240, Math.min(320, Math.floor((bd.clientWidth - 40) / 3)));
+      const panes = [];
+      for (const m of F.inbox.darkModes) panes.push([m, await pane(m.key, m.name, m.who, w)]);
+      const list = ['partial', 'full'].flatMap(k => (res.dark[k] || []).map(x => ({ ...x, mode: k })));
+      const seen = new Set(), uniq = list.filter(x => { const key = x.kind + x.path; if (seen.has(key)) return false; seen.add(key); return true; });
+      bd.innerHTML = '<p class="note" style="margin-bottom:14px">Inboxes change colours in dark mode in three ways. Images are never recoloured, so artwork with a transparent background is the usual casualty. These are simulations of each pattern; exact shades differ by app.</p>' +
+        '<div class="ib-panes">' + panes.map(p => p[1].html).join('') + '</div>' +
+        '<h3 style="margin:18px 0 8px">' + (uniq.length ? uniq.length + ' thing' + (uniq.length > 1 ? 's' : '') + ' to check in dark mode' : 'Nothing hard to read in dark mode') + '</h3>' +
+        (uniq.length ? '<ul class="issues">' + uniq.map(x => '<li class="issue warn"><span class="dot"></span><div>' + (x.kind === 'text' ? '<b>Text “' + esc(x.text) + '” drops to ' + x.ratio.toFixed(1) + ':1</b> (needs ' + x.need + ':1) in the ' + (x.mode === 'full' ? 'full' : 'partial') + ' change. It becomes <span class="ib-sw" style="background:' + x.fg + '"></span> on <span class="ib-sw" style="background:' + x.bg + '"></span>.' : '<b>Transparent image' + (x.alt ? ' “' + esc(x.alt.slice(0, 40)) + '”' : '') + ' nearly disappears</b> in the ' + (x.mode === 'full' ? 'full' : 'partial') + ' change (' + x.ratio.toFixed(1) + ':1 against the darkened background). Give it a solid or light backing in the artwork, or add a soft light outline.') + '<small style="display:block;color:var(--muted)">' + esc(x.path ? F.score.label(c, x.path) : '') + '</small></div>' + (x.path ? '<button class="btn sm" data-go="' + esc(x.path) + '">Show</button>' : '') + '</li>').join('') + '</ul>' : '<p class="hint">Text keeps readable contrast in both colour changes and no transparent image blends into its background.</p>');
+      const hosts = bd.querySelectorAll('.ib-scale');
+      await Promise.all(panes.map((p, i) => p[1].mount(hosts[i])));
+    }
+
+    async function drawOff() {
+      const w = Math.min(600, bd.clientWidth - 44), p = await pane('off', 'Images off', 'Outlook for Windows and many work inboxes until the reader clicks “Download pictures”', w);
+      const miss = res.images.missingAlt;
+      bd.innerHTML = '<p class="note" style="margin-bottom:14px">' + (miss ? '<b>' + miss + ' image' + (miss > 1 ? 's have' : ' has') + ' no description</b>, so ' + (miss > 1 ? 'they arrive' : 'it arrives') + ' as an empty box. ' : '') + 'This is what readers see before images load. A good email still makes sense here: the headline, offer and button should be live text, and each image description should say what the picture shows.</p>' + (miss ? '<form class="ib-alt" id="ibalt"><h3 style="margin:0 0 8px">Describe ' + (miss > 1 ? 'these images' : 'this image') + '</h3>' + res.images.altSlots.map(s => '<label class="ib-altrow"><img src="' + esc(s.src) + '" alt=""><span><b>' + esc(s.label) + '</b><input class="input" data-alt="' + esc(s.id) + '" placeholder="What the picture shows, e.g. Bottao serum bottle on a stone tray" maxlength="160"></span></label>').join('') + '<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn accent sm">Save descriptions</button></div></form>' : '') + '<div class="ib-panes one">' + p.html + '</div>';
+      await p.mount(bd.querySelector('.ib-scale'));
+    }
+
+    const draw = async () => { if (!res) return; d.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab)); if (tab === 'clients') drawClients(); else { bd.innerHTML = '<p class="hint">Rendering…</p>'; try { await (tab === 'dark' ? drawDark() : drawOff()); } catch (e) { bd.innerHTML = '<p class="note">That preview could not be drawn: ' + esc(e.message) + '</p>'; } } };
+    d.addEventListener('submit', e => {
+      if (e.target.id !== 'ibalt') return; e.preventDefault();
+      const vals = [...e.target.querySelectorAll('[data-alt]')].map(i => [i.dataset.alt, i.value.trim()]).filter(x => x[1]);
+      if (!vals.length) { F.toast('Type a description first.'); return; }
+      api.snapshot();
+      const slots = F.slotsOf(c);
+      vals.forEach(([id, v]) => { const sl = slots.find(x => x.id === id); if (!sl) return; if (id === 'hero') c.alt = v; else if (id === 'hero2') c.alt2 = v; else sl.owner.alt = v; });
+      api.commit({ insp: true });
+      F.toast('Saved ' + vals.length + ' description' + (vals.length > 1 ? 's' : '') + '.', { action: 'Undo', onAction: api.undo });
+      bd.innerHTML = '<p class="hint">Checking again…</p>';
+      F.inbox.run(F.clone(c)).then(r => { res = r; UI.lastInbox = r; draw(); });
+    });
+    d.addEventListener('click', e => {
+      const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; draw(); return; }
+      const g = e.target.closest('[data-go]'); if (g) show(g.dataset.go);
+    });
+    F.inbox.run(F.clone(c)).then(r => { res = r; UI.lastInbox = r; draw(); }).catch(err => { bd.innerHTML = '<p class="note">The inbox check could not run: ' + esc(err.message) + '</p>'; console.warn('inbox', err); });
+    return d;
   };
 })();
 
