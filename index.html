@@ -808,6 +808,67 @@ dialog.palette::backdrop{background:rgba(29,27,24,.32);backdrop-filter:blur(4px)
 .lrow.lfx{flex-basis:100%;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
 .lrow.ctl.locked{align-items:center}
 
+/* ---------- M13 right-click menus, colour picker, layers panel ---------- */
+.cmenu{position:fixed;z-index:200;min-width:236px;max-width:300px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 4px rgba(29,27,24,.06),0 18px 44px -12px rgba(29,27,24,.32);animation:pop 140ms var(--ease);font-size:13px}
+.cmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:0;background:transparent;border-radius:8px;cursor:pointer;text-align:left;color:var(--ink)}
+.cmenu button:hover:not(:disabled),.cmenu button:focus-visible{background:var(--surface-2);outline:0}
+.cmenu button:disabled{opacity:.4;cursor:default}
+.cmenu button.danger{color:var(--err)}
+.cmenu button.danger:hover{background:#fbe9e4}
+.cmenu .mic{width:18px;text-align:center;font-size:13px;flex:none;color:var(--ink-2)}
+.cmenu .msw{display:inline-block;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);vertical-align:middle}
+.cmenu .mlb{flex:1;min-width:0}
+.cmenu .mlb small{display:block;color:var(--muted);font-size:11px}
+.cmenu kbd{font-size:10px;background:var(--surface-2)}
+.cmenu .marr{color:var(--muted);font-size:15px;line-height:1}
+.cmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.cmenu .mhead{font:600 10.5px/1 var(--ui);letter-spacing:1.3px;text-transform:uppercase;color:var(--faint);padding:8px 9px 6px}
+.cpop{position:fixed;z-index:210;width:288px;max-height:min(560px,calc(100vh - 16px));overflow:auto;padding:12px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px rgba(29,27,24,.06),0 22px 50px -14px rgba(29,27,24,.36);animation:pop 150ms var(--ease);font-size:12.5px}
+.cpop .ctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cpop .ctop b{font-size:13px}
+.cpop .cx{border:0;background:none;cursor:pointer;color:var(--muted);font-size:13px;padding:2px 6px;border-radius:6px}
+.cpop .cx:hover{background:var(--surface-2);color:var(--ink)}
+.cpop .crow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.cpop .cnow{width:34px;height:34px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.cpop .chex{flex:1;min-width:0;height:34px;border:1px solid var(--line-2);border-radius:8px;padding:0 10px;font:500 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px;text-transform:uppercase}
+.cpop .chex:focus{border-color:var(--accent);box-shadow:var(--ring);outline:0}
+.cpop .ctool{width:34px;height:34px;border:1px solid var(--line-2);border-radius:8px;background:#fff;cursor:pointer;font-size:16px}
+.cpop .ctool:hover{background:var(--surface-2)}
+.cpop .cspec{position:relative;height:150px;border-radius:10px;margin-bottom:10px;cursor:crosshair;touch-action:none}
+.cpop .cspec i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.cpop .chue{width:100%;margin:0 0 10px;-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)}
+.cpop .chue::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.3)}
+.cpop .chead{font:600 11px/1 var(--ui);color:var(--ink-2);margin:10px 0 7px}
+.cpop .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cpop .csw{aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform 120ms var(--ease),box-shadow 120ms}
+.cpop .csw:hover{transform:scale(1.12)}
+.cpop .csw.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 2px #fff,0 0 0 4px var(--accent)}
+.cpop .cadd{background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)!important;color:#fff;font-size:15px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+#ctx .tca{display:inline-flex;flex-direction:column;align-items:center;font-weight:700;line-height:1;font-size:13px}
+#ctx .tca i{display:block;width:16px;height:4px;border-radius:2px;margin-top:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+#ctx .tcb{display:inline-block;width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);vertical-align:middle}
+.layerbar .llist{flex-direction:column;align-items:stretch;gap:6px}
+.layerbar .llhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.layerbar .llhead b{font-size:12px}
+.layerbar .llhead small{font-size:10.5px;opacity:.6}
+.layerbar .llrows{display:flex;flex-direction:column;gap:3px;max-height:260px;overflow:auto;scrollbar-width:thin}
+.layerbar .lli{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid transparent;cursor:pointer;transition:background var(--t),border-color var(--t)}
+.layerbar .lli:hover{background:rgba(255,255,255,.09)}
+.layerbar .lli.on{background:rgba(255,255,255,.14);border-color:rgba(243,185,167,.7)}
+.layerbar .lli.off{opacity:.5}
+.layerbar .lli.dragging{opacity:.6}
+.layerbar .lli.dropabove{box-shadow:0 -2px 0 #f3b9a7}
+.layerbar .lli.dropbelow{box-shadow:0 2px 0 #f3b9a7}
+.layerbar .lli .lgr{cursor:grab;opacity:.5;font-size:11px;letter-spacing:-2px;padding:0 2px;touch-action:none}
+.layerbar .lli i{width:30px;height:30px;border-radius:6px;flex:none;background:rgba(255,255,255,.1) center/cover no-repeat;display:grid;place-items:center;font:700 13px/1 Georgia,serif;color:#fff;font-style:normal;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.layerbar .lli .lnm{flex:1;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layerbar .lli .lic{font-size:11px}
+.layerbar .lli .lic2{border:0;background:transparent;color:inherit;cursor:pointer;width:24px;height:24px;border-radius:6px;font-size:12px;opacity:.7}
+.layerbar .lli .lic2:hover{background:rgba(255,255,255,.14);opacity:1}
+.layerbar .lren{flex:1;min-width:0;font-size:12px;padding:3px 6px;border-radius:5px;border:1px solid #f3b9a7;background:#fff;color:#1d1b18}
+.layerbar .llink .lurl{flex:1;min-width:160px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;padding:0 9px;font-size:12px}
+.layerbar .llink .lurl:focus{border-color:#f3b9a7;outline:0}
+
 </style>
 </head>
 <body>
@@ -3093,6 +3154,7 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
       const cv = num(l.curve, 0, -100, 100); if (cv) o.curve = cv;
     }
     if (l.locked) o.locked = true;
+    if (typeof l.link === 'string' && /^(https?:|mailto:|tel:|\{\{)/i.test(l.link.trim())) o.link = l.link.trim().slice(0, 800);
     if (o.kind === 'rect') { o.size = num(l.size, .6, .0005, 3); o.w = num(l.w, 1, .001, 3); }
     if (o.kind === 'rect' || o.kind === 'circle') { if (l.crisp) o.crisp = true; if (l.noFill) o.noFill = true; const lw = num(l.lineW, 0, 0, 60); if (lw) { o.lineW = lw; o.lineC = F.hex(l.lineC, '#000000'); } }
     if (F.fx) { const adj = F.fx.cleanAdj(l.adj); if (adj && o.kind !== 'text') o.adj = adj; }
@@ -3100,6 +3162,7 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
     if (l.crop && typeof l.crop === 'object') { const cx = num(l.crop.x, 0, 0, .95), cy = num(l.crop.y, 0, 0, .95); o.crop = { x: cx, y: cy, w: num(l.crop.w, 1, .05, 1 - cx), h: num(l.crop.h, 1, .05, 1 - cy) }; }
     if (typeof l.role === 'string') o.role = l.role.slice(0, 20);
     if (typeof l.name === 'string') o.name = l.name.slice(0, 60);
+    if (typeof l.label === 'string' && l.label.trim()) o.label = l.label.trim().slice(0, 60);
     if (l.editorial) o.editorial = true;
     if (l.hidden) o.hidden = true;
     if (l.m && typeof l.m === 'object') {
@@ -3466,6 +3529,28 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
     cache.set(key, p);
     return p;
   };
+  /* Links on layers: cut the rendered canvas into full-width strips so each linked layer's strip
+     can be its own <a>. Works in every email client (image maps do not survive Gmail). */
+  A.slices = async (recipe, out, fallback = '') => {
+    const r = A.sanitize(recipe); if (!r || !out) return null;
+    const live = r.layers.map((l, i) => ({ l, i })).filter(x => x.l.link && !x.l.hidden);
+    if (!live.length) return null;
+    const { boxes } = await A.boxes(r, false), k = out.h / r.h, H = out.h;
+    const zones = live.map(({ l, i }) => { const b = boxes[i]; return b ? { t: F.clamp(Math.floor((b.cy - b.h / 2) * k), 0, H), b: F.clamp(Math.ceil((b.cy + b.h / 2) * k), 0, H), href: l.link, area: b.w * b.h } : null; }).filter(z => z && z.b - z.t > 2).sort((a, b) => a.t - b.t);
+    if (!zones.length) return null;
+    const merged = [];
+    zones.forEach(z => { const m = merged[merged.length - 1]; if (m && z.t < m.b) { m.b = Math.max(m.b, z.b); if (z.area > m.area) { m.href = z.href; m.area = z.area; } } else merged.push({ ...z }); });
+    let bands = [], y = 0;
+    merged.forEach(z => { if (z.t > y) bands.push({ t: y, b: z.t, href: fallback }); bands.push({ t: Math.max(y, z.t), b: z.b, href: z.href }); y = z.b; });
+    if (y < H) bands.push({ t: y, b: H, href: fallback });
+    /* Very thin strips (under 16 px) join their neighbour, so the email does not turn into slivers. */
+    const tidy = [];
+    bands.forEach(b => { const prev = tidy[tidy.length - 1]; if (prev && (b.b - b.t < 16 || prev.b - prev.t < 16)) { prev.b = b.b; if (!prev.href || (b.b - b.t > prev.b - prev.t && b.href)) prev.href = prev.href || b.href; } else tidy.push({ ...b }); });
+    if (tidy.length < 2 && !tidy[0].href) return null;
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = out.src; });
+    const png = /^data:image\/png/.test(out.src);
+    return tidy.map(b => { const c = document.createElement('canvas'); c.width = out.w; c.height = b.b - b.t; c.getContext('2d').drawImage(img, 0, b.t, out.w, b.b - b.t, 0, 0, out.w, b.b - b.t); return { src: c.toDataURL(png ? 'image/png' : 'image/jpeg', .9), w: out.w, h: b.b - b.t, href: b.href || '' }; });
+  };
   /* Sample a colour from the composite (eyedropper). */
   A.sample = (canvas, x, y) => { const d = canvas.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data; return F.toHex([d[0], d[1], d[2]]); };
 })();
@@ -3671,6 +3756,7 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
           const r = F.art.sanitize(s.art), live = r.layers.filter(l => !l.hidden);
           images[s.id] = { src: out.src, w: out.w, h: out.h, kind: 'art', placeholder: live.some(l => F.isSampleAsset(l.src)), editorial: live.some(l => l.editorial), staged: !!s.staged };
           if (F.art.hasMobile(r)) { const m = await F.art.render(r, { mobile: true }).catch(() => null); if (m) images[s.id].mobile = { src: m.src, w: m.w, h: m.h }; }
+          else if (live.some(l => l.link)) { const sl = await F.art.slices(r, out, s.owner.url || '').catch(() => null); if (sl) images[s.id].slices = sl; }
         }
         continue;
       }
@@ -3812,6 +3898,11 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
       if (!im) return ed ? '<div' + sel(alias || slot + '.image') + ' style="height:' + Math.round(width * .75) + 'px;background:' + F.mix(bg, ink, .08) + ';color:' + P.muted + ';font:12px Arial;display:flex;align-items:center;justify-content:center">Add an image</div>' : '';
       const src = opt.exportNames && opt.exportNames[slot] ? opt.exportNames[slot] : im.src;
       const hAttr = im.w && im.h ? ' height="' + Math.round(width * im.h / im.w) + '"' : '';
+      if (im.slices && !ed && !im.mobile) return im.slices.map((s2, k) => {
+        const sp = opt.exportNames && opt.exportNames[slot + '#' + k] ? opt.exportNames[slot + '#' + k] : s2.src;
+        const t = '<img src="' + esc(sp) + '" alt="' + (k === 0 ? esc(E.plain(alt)) : '') + '" width="' + width + '" height="' + Math.round(width * s2.h / s2.w) + '" style="display:block;width:100%;max-width:' + width + 'px;height:auto;border:0;outline:none;text-decoration:none" class="img-full">';
+        return s2.href ? '<a href="' + href(s2.href) + '" target="_blank" style="display:block;line-height:0;font-size:0">' + t + '</a>' : t;
+      }).join('');
       const tag = (s2, h2, cls, extra = '') => '<img' + sel(alias || slot + '.image') + ' src="' + esc(s2) + '" alt="' + esc(E.plain(alt)) + '" width="' + width + '"' + h2 + ' style="display:block;width:100%;max-width:' + width + 'px;height:auto;border:0;outline:none;text-decoration:none;box-sizing:border-box;' + style + extra + '" class="' + cls + '">';
       if (!im.mobile) return tag(src, hAttr, 'img-full');
       // A mobile arrangement of the same composition: swapped in by the media query. Clients that
@@ -4109,7 +4200,7 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
         const inset = b.style === 'inset', w = inset ? 520 : 600, link = href(b.url);
         const im = img(path, b.alt || (b.canvas && F.canvas ? F.canvas.altOf(b.art) : ''), w, inset && !b.shape ? 'border-radius:10px;margin:0 auto' : 'margin:0 auto');
         const cap = b.caption ? '<p' + sel(path + '.caption') + ' style="margin:12px 0 0;font:italic 13px/1.5 ' + bodyFont + ';color:' + sMuted + ';text-align:center">' + esc(b.caption) + '</p>' : '';
-        rows += section((link ? '<a href="' + link + '" style="display:block">' + im + '</a>' : im) + cap, path, 'padding:' + (inset ? '22px 40px' : '0') + ';font-size:0;line-height:0;text-align:center;' + bgStyle);
+        rows += section((link && !(imgs[path] && imgs[path].slices && !ed) ? '<a href="' + link + '" style="display:block">' + im + '</a>' : im) + cap, path, 'padding:' + (inset ? '22px 40px' : '0') + ';font-size:0;line-height:0;text-align:center;' + bgStyle);
         i++; continue;
       }
       if (type === 'divider') {
@@ -4263,13 +4354,13 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
     const prep = await F.prepare(c);
     const names = {}, files = [], seen = new Map(), base = F.slug(c.name || c.subject).slice(0, 32);
     const entries = [];
-    for (const [slot, im] of Object.entries(prep.images)) { entries.push([slot, im]); if (im.mobile) entries.push([slot + '@m', { ...im.mobile, kind: 'art' }]); }
+    for (const [slot, im] of Object.entries(prep.images)) { if (!(im.slices && !im.mobile)) entries.push([slot, im]); if (im.mobile) entries.push([slot + '@m', { ...im.mobile, kind: 'art' }]); if (im.slices) im.slices.forEach((s2, k) => entries.push([slot + '#' + k, { src: s2.src, w: s2.w, h: s2.h, kind: 'art' }])); }
     for (const [slot, im] of entries) {
       if (im.hosted) continue;                            // hosted https image: referenced directly
       const out = await emailBytes(im);
       const key = F.hash(out.data.length + ':' + Array.from(out.data.subarray(0, 2048)).join(',') + Array.from(out.data.subarray(-512)).join(','));
       if (!seen.has(key)) {
-        const name = 'images/' + base + '-' + slot.replace('@m', '-mobile') + '-' + key.slice(0, 6) + '.' + out.ext;
+        const name = 'images/' + base + '-' + slot.replace('@m', '-mobile').replace('#', '-part') + '-' + key.slice(0, 6) + '.' + out.ext;
         seen.set(key, name); files.push([name, out.data]);
       }
       names[slot] = seen.get(key);
@@ -6325,7 +6416,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     return '<header class="top"><a class="wordmark" href="#/" aria-label="Folio home">Folio<i></i><small>Mail Studio</small></a>' +
       '<nav class="nav" aria-label="Main">' +
       ['home:Home', 'templates:Templates', 'assets:Assets', 'reference:Reference'].map(x => { const [k, l] = x.split(':'); return '<a href="#/' + (k === 'home' ? '' : k) + '"' + (route.name === k ? ' aria-current="page"' : '') + '>' + l + '</a>'; }).join('') +
-      '</nav><span class="spacer"></span><button class="jump" data-act="palette" title="Quick jump (⌘K)" aria-label="Quick jump"><span aria-hidden="true">⌕</span><em>Search or jump to…</em><kbd>⌘K</kbd></button><span class="savestate ' + saveClass() + '" id="savestate" role="status" aria-live="polite">' + saveLabel() + '</span>' +
+      '</nav><span class="spacer"></span><button class="jump" data-act="palette" title="Quick jump (⌘/ or ⌘K)" aria-label="Quick jump"><span aria-hidden="true">⌕</span><em>Search or jump to…</em><kbd>⌘/</kbd></button><span class="savestate ' + saveClass() + '" id="savestate" role="status" aria-live="polite">' + saveLabel() + '</span>' +
       '<div class="clientsw"><button class="brandchip" id="clientbtn" aria-haspopup="menu" aria-expanded="false" title="Switch client"><b>' + esc(F.clients.initials(cl)) + '</b><span>' + esc(cl.name) + '</span><i aria-hidden="true">▾</i></button>' +
       '<div class="menu" id="clientmenu" role="menu" hidden><p class="eyebrow" style="padding:6px 10px 4px">Clients</p>' +
       F.clients.list.map(x => '<button role="menuitemradio" aria-checked="' + (x.id === cl.id) + '" data-client="' + esc(x.id) + '"><b class="av">' + esc(F.clients.initials(x)) + '</b><span>' + esc(x.name) + '<small>' + F.clients.drafts(x.id).length + ' campaign' + (F.clients.drafts(x.id).length === 1 ? '' : 's') + '</small></span>' + (x.id === cl.id ? '<i aria-hidden="true">✓</i>' : '') + '</button>').join('') +
@@ -6925,7 +7016,15 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         const el = e.target.closest('h1[data-sel],h2[data-sel],p[data-sel],a[data-sel],div[data-sel="mast"],div[data-sel="tagline"]');
         if (el && !el.isContentEditable && !lockedAt(el.dataset.sel)) inlineEdit(el);
       });
-      doc.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); UI.palette && UI.palette.open(); return; } keys(e); });
+      doc.addEventListener('keydown', e => { const mod = (e.metaKey || e.ctrlKey) && !e.altKey; if (mod && e.key === '/') { e.preventDefault(); UI.palette && UI.palette.open(); return; } if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!linkKey()) UI.palette && UI.palette.open(); return; } keys(e); });
+      doc.addEventListener('contextmenu', e => {
+        const el = e.target.closest('[data-sel]'); if (!el) return;
+        e.preventDefault(); if (UI.richActive) UI.richActive.finish(true);
+        let p = el.dataset.sel; if (lockedAt(p)) { const top = p.split('.')[0]; p = /^(hero2|mast|tagline)$/.test(top) ? 'hero' : top; }
+        if (sel !== p) select(p, { from: 'canvas' });
+        const fr = frame.getBoundingClientRect(), k = fr.width / (frame.clientWidth || fr.width);
+        openMenu(p, fr.left + e.clientX * k, fr.top + e.clientY * k);
+      });
       UI.fit(frame); setTimeout(() => { UI.fit(frame); drawInserts(); placeCtx(); }, 400);
       doc.fonts && doc.fonts.ready.then(() => { UI.fit(frame); drawInserts(); placeCtx(); });
       wireDrop(doc);
@@ -7122,6 +7221,10 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       }
     });
     const focusGrip = i => { const g = $('#seclist').querySelector('.sec[data-i="' + i + '"] [data-grip]'); g && g.focus(); };
+    $('#seclist').addEventListener('contextmenu', e => {
+      const li = e.target.closest('.sec[data-path]'); if (!li || li.dataset.path === 'footer') return;
+      e.preventDefault(); select(li.dataset.path); openMenu(li.dataset.path, e.clientX, e.clientY);
+    });
     $('#seclist').addEventListener('click', e => {
       const lp = e.target.closest('[data-selpath]');
       if (lp) { select(lp.dataset.selpath, { from: 'canvas' }); return; }
@@ -7790,6 +7893,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (f === 'spacer' || f === 'divider') html = '<button data-ctx="rowel">Settings</button><button data-ctx="eldel" aria-label="Delete element">✕</button>';
       else if (f) html = '<button data-ctx="edit">Edit text</button><button data-ctx="type">Design</button>' + (rowElOf(sel) ? '<button data-ctx="eldel" aria-label="Delete element">✕</button>' : '');
       else html = (blk && !blk.canvas && !UI.freeArrange.KEEP_LIVE.includes(blk.type) ? '<button data-ctx="free">✥ Free-arrange</button>' : !blk && parts[0] === 'hero' && !(c.heroOff && c.heroOff !== '0') ? '<button data-ctx="free">✥ Free-arrange</button>' : '') + (blk ? '<button data-ctx="add">＋ Add below</button><button data-ctx="dup">Duplicate</button><button data-ctx="save">☆ Save</button><button data-ctx="del" aria-label="Delete section">✕</button>' : '<button data-ctx="replace">Replace image</button><button data-ctx="type">Typography</button>');
+      if (!lockedAt(sel) && f && F.styles.kindOf(sel) === 'text') html += '<button data-ctx="tcolor" title="Text colour" aria-label="Text colour"><span class="tca">A<i style="background:' + esc(textColourOf(sel)) + '"></i></span></button>';
+      if (!lockedAt(sel) && !f && (blk || parts[0] === 'hero')) html += '<button data-ctx="bgcolor" title="Background colour" aria-label="Background colour"><span class="tcb" style="background:' + esc(blk ? (c.blocks[+parts[0].slice(1)].bg || c.bg) : c.bg) + '"></span></button>';
       if (lockedAt(sel)) html = '<button data-ctx="unlock" title="Unlock this section">🔒 Locked · Unlock</button>';
       else if (!f && (blk || parts[0] === 'hero')) html += '<button data-ctx="lock" title="Lock this section" aria-label="Lock section">🔒</button>';
       bar.innerHTML = html; bar.hidden = false;
@@ -7811,6 +7916,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (a === 'edit') { const el = frame.contentDocument.querySelector('[data-sel="' + sel + '"]'); el && inlineEdit(el); }
       else if (a === 'type' || a === 'style') { const g = $('#insp').querySelector('details.design[data-ovpath="' + sel + '"]') ? 'details.design[data-ovpath="' + sel + '"] summary' : 'details.design summary'; if ($('#insp').querySelector(g)) { focusGroup(g); if (window.innerWidth <= 820) ed.classList.add('showright'); } else { sel = 'style'; drawInspector(); } }
       else if (a === 'add') UI.addPanel(api, { at: +h.slice(1) + 1, anchor: b });
+      else if (a === 'tcolor') pickTextColour(sel, b.getBoundingClientRect());
+      else if (a === 'bgcolor') pickSectionColour(/^b\d+$/.test(h) ? +h.slice(1) : -1, b.getBoundingClientRect());
       else if (a === 'lock' || a === 'unlock') toggleLock(/^b\d+$/.test(h) ? +h.slice(1) : -1);
       else if (a === 'free') freeArrange(h === 'hero' || h === 'hero2' ? 'hero' : h);
       else if (a === 'rowel') focusGroup('[data-rowel="' + rowElOf(sel) + '"]');
@@ -7914,6 +8021,79 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
 
     /* Copy and paste an element's design (⌘⌥C / ⌘⌥V), like a format painter. */
     let styleClip = null;
+    /* ---------- Right-click menu, colours and links (Canva-style) ---------- */
+    let secClip = null;
+    const secOf = p => { const top = String(p).split('.')[0]; return /^b\d+$/.test(top) ? +top.slice(1) : -1; };
+    function textColourOf(p) {
+      const own = F.styles.get(c, p).color; if (own) return own;
+      const el = frame.contentDocument && frame.contentDocument.querySelector('[data-sel="' + p + '"]');
+      return el ? F.rgbHex(frame.contentWindow.getComputedStyle(el).color) : F.hex(c.ink, '#1d1b18');
+    }
+    function pickTextColour(p, at) {
+      if (lockedAt(p)) return lockMsg();
+      UI.colorPop(at, { value: textColourOf(p), title: 'Text colour', allowNone: true,
+        onPick: (h, done) => { F.styles.set(c, p, 'color', h); if (done) commit({ insp: true }); else paint(); },
+        onNone: () => { F.styles.set(c, p, 'color', undefined); commit({ insp: true }); F.toast('Text colour back to the template default.'); } });
+    }
+    function pickSectionColour(i, at) {
+      if (lockedAt(i < 0 ? 'hero' : 'b' + i)) return lockMsg();
+      const b = i >= 0 ? c.blocks[i] : null;
+      UI.colorPop(at, { value: b ? (b.bg || c.bg) : c.bg, title: b ? 'Section background' : 'Email background', allowNone: !!b,
+        onPick: (h, done) => { if (b) { b.bg = h; b.ink = F.onColor ? F.onColor(h) : b.ink; } else c.bg = h; if (done) commit({ insp: true }); else paint(); },
+        onNone: () => { if (b) { delete b.bg; delete b.ink; commit({ insp: true }); } } });
+    }
+    function linkFor(p) {
+      if (lockedAt(p)) { lockMsg(); return true; }
+      const f = fieldOf(p);
+      if (UI.stage && UI.stage.active && UI.stage.linkKey()) return true;
+      if (/^(title|kicker|body|sub|caption|label)$/.test(f || '')) { const el = frame.contentDocument.querySelector('[data-sel="' + p + '"]'); F.toast('Select the words to link while typing, then use the 🔗 button in the text toolbar, or type [words](https://…).'); el && inlineEdit(el); return true; }
+      focusGroup('[data-k="url"],[data-k="cta"],[data-k$=".url"]'); return true;
+    }
+    function linkKey() { if (!sel || ['campaign', 'style', 'score', 'footer'].includes(sel)) return false; return linkFor(sel); }
+    UI.onLinkKey = () => !!document.querySelector('.edbar') && linkKey();
+    function openMenu(p, x, y) {
+      const i = secOf(p), b = i >= 0 ? c.blocks[i] : null, hero = i < 0, f = fieldOf(p), locked = lockedAt(p);
+      const isText = /^(title|kicker|body|sub|caption|label|price|masthead|tagline)$/.test(f || '') || p === 'mast' || p === 'tagline';
+      const isImg = f === 'image' || /\.image$/.test(p);
+      const at = { x, y };
+      const items = [];
+      if (locked) {
+        items.push({ head: (b ? blockLabel(b, i).title.replace(/\n/g, ' ') : 'Hero') + ' · locked' }, { icon: '🔓', label: 'Unlock', run: () => toggleLock(i) },
+          { icon: '⧉', label: 'Copy section', kbd: '⌘C', run: () => { if (b) { secClip = F.clone(b); F.toast('Section copied. Paste it below any section.'); } }, disabled: !b });
+        return UI.menu(items, x, y);
+      }
+      items.push(
+        b ? { icon: '⧉', label: 'Copy section', run: () => { secClip = F.clone(b); delete secClip.locked; F.toast('Section copied. Right-click any section and choose Paste.'); } } : null,
+        { icon: '🖌', label: 'Copy style', kbd: '⌥⌘C', run: () => { select(p); copyStyle(); } },
+        { icon: '📋', label: 'Paste section below', run: () => { const at2 = hero ? 0 : i + 1; snapshot(); c.blocks.splice(at2, 0, F.clone(secClip)); sel = 'b' + at2; commit({ insp: true }); F.toast('Section pasted.', { action: 'Undo', onAction: doUndo }); }, disabled: !secClip },
+        styleClip ? { icon: '🖌', label: 'Paste style', kbd: '⌥⌘V', run: () => { select(p); pasteStyle(); } } : null,
+        b ? { icon: '⊕', label: 'Duplicate', kbd: '⌘D', run: () => { const cp = F.clone(b); delete cp.locked; snapshot(); c.blocks.splice(i + 1, 0, cp); sel = 'b' + (i + 1); commit({ insp: true }); } } : null,
+        b ? { icon: '🗑', label: 'Delete section', kbd: '⌫', danger: true, run: () => { snapshot(); c.blocks.splice(i, 1); sel = 'hero'; commit({ insp: true }); F.toast('Section deleted.', { action: 'Undo', onAction: doUndo }); } } : null,
+        { sep: true },
+        b ? { icon: '☰', label: 'Layer', sub: [
+          { icon: '⤒', label: 'Move to top', run: () => move(i, 0), disabled: i === 0 },
+          { icon: '↑', label: 'Move up', kbd: '⌥↑', run: () => move(i, i - 1), disabled: i === 0 },
+          { icon: '↓', label: 'Move down', kbd: '⌥↓', run: () => move(i, i + 1), disabled: i === c.blocks.length - 1 },
+          { icon: '⤓', label: 'Move to bottom', run: () => move(i, c.blocks.length - 1), disabled: i === c.blocks.length - 1 },
+          { sep: true }, { icon: '☰', label: 'Show sections and layers', run: () => { ed.classList.add('showleft'); $('#seclist').querySelector('.sec[data-path="b' + i + '"]')?.focus(); } }] } : null,
+        isText && F.styles.kindOf(p) === 'text' ? { icon: '⊞', label: 'Align text', sub: [['left', '⇤', 'Left'], ['center', '↔', 'Centre'], ['right', '⇥', 'Right']].map(([k, ic, t]) => ({ icon: ic, label: t, run: () => { snapshot(); F.styles.set(c, p, 'align', k); commit({ insp: true }); } })) } : null,
+        { sep: true },
+        isText ? { icon: '✎', label: 'Edit text', run: () => { const el = frame.contentDocument.querySelector('[data-sel="' + p + '"]'); el && inlineEdit(el); } } : null,
+        isText ? { label: 'Text colour', swatch: textColourOf(p), run: () => pickTextColour(p, at) } : null,
+        isImg ? { icon: '🖼', label: 'Replace image', run: () => { const [o2, f2] = resolve(p); replaceImage(o2, p.startsWith('hero2') ? 'image2' : f2 || 'image', p.startsWith('hero2') ? 'alt2' : 'alt', p); } } : null,
+        isImg ? { icon: '✂', label: 'Crop', run: () => { const [o2, f2] = resolve(p); cropImage(o2, p.startsWith('hero2') ? 'image2' : f2, o2 === c ? 'heroCrop' : 'crop', p); } } : null,
+        isImg ? { icon: '♿', label: 'Alternative text', run: () => focusGroup('[data-k="alt"],[data-k$=".alt"]') } : null,
+        { label: b ? 'Section background' : 'Email background', swatch: b ? (b.bg || c.bg) : c.bg, run: () => pickSectionColour(i, at) },
+        { icon: '🔗', label: 'Link', kbd: '⌘K', run: () => linkFor(p) },
+        { icon: '💬', label: 'Comment', kbd: 'C', run: () => UI.commentsSheet(api, { focus: true }) },
+        { icon: '🔒', label: hero ? 'Lock hero' : 'Lock section', run: () => toggleLock(i) },
+        { sep: true },
+        (b && !b.canvas && !UI.freeArrange.KEEP_LIVE.includes(b.type)) || (hero && !(c.heroOff && c.heroOff !== '0')) ? { icon: '✥', label: 'Free-arrange', run: () => freeArrange(hero ? 'hero' : 'b' + i) } : null,
+        b ? { icon: '☆', label: 'Save to library', run: () => saveSection(i) } : null,
+        { icon: '＋', label: 'Add a section below', kbd: 'A', run: () => UI.addPanel(api, { at: hero ? 0 : i + 1 }) }
+      );
+      UI.menu(items, x, y);
+    }
     function copyStyle() {
       const kind = F.styles.kindOf(sel), own = F.styles.get(c, sel);
       if (!Object.keys(own).length) return F.toast('This element has no design changes to copy.');
@@ -8524,16 +8704,18 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
   }
   const studioOf = l => F.collection && F.collection.ofToken(l.src);
   const roleOf = l => l.role || (studioOf(l) || {}).role || (l.kind === 'photo' ? 'base' : 'decor');
-  const nameOf = l => l.kind === 'text' ? (String(l.text || '').split('\n')[0].trim() || 'Text') : l.name || (l.kind === 'rect' ? 'Shape' : l.kind === 'circle' ? 'Circle' : '') || (studioOf(l) || {}).name || (l.src && l.src.startsWith('upload:') && F.assets.get(F.assets.idOf(l.src)) ? F.assets.get(F.assets.idOf(l.src)).name : ROLE_LABEL[roleOf(l)] || 'Layer');
+  const nameOf = l => l.label ? l.label : l.kind === 'text' ? (String(l.text || '').split('\n')[0].trim() || 'Text') : l.name || (l.kind === 'rect' ? 'Shape' : l.kind === 'circle' ? 'Circle' : '') || (studioOf(l) || {}).name || (l.src && l.src.startsWith('upload:') && F.assets.get(F.assets.idOf(l.src)) ? F.assets.get(F.assets.idOf(l.src)).name : ROLE_LABEL[roleOf(l)] || 'Layer');
   const thumbOf = l => { const st = studioOf(l); if (st) return st.thumb; if (l.src && l.src.startsWith('upload:')) return F.assets.thumb ? F.assets.thumb(l.src) || F.assetSrc(l.src) : F.assetSrc(l.src); return l.src ? F.assetSrc(l.src) : ''; };
 
   UI.stage = {
     get active() { return !!S; },
     get path() { return S && S.path; },
     open, close: () => close(), reposition: () => S && S.reposition(), addLayer: (it, o) => S && S.addLayer(it, o),
-    addImage: (src, name, pt) => S && S.addImage(src, name, pt), get isCanvas() { return !!(S && S.isCanvas); }
+    addImage: (src, name, pt) => S && S.addImage(src, name, pt), linkKey: () => !!(S && S.linkKey()), get isCanvas() { return !!(S && S.isCanvas); }
   };
   const MAX = 40, newId = () => 'l' + Math.random().toString(36).slice(2, 7);
+  let CLIP = null, SCLIP = null, layersOpen = true;   // layer clipboard and style clipboard survive between canvases
+  const STYLE_KEYS = ['color', 'font', 'weight', 'italic', 'upper', 'ls', 'lh', 'align', 'te', 'shadow', 'opacity', 'blend', 'radius', 'lineW', 'lineC', 'curve'];
 
   /* Free canvas sections: a blank, layered artboard placed in the email like any section.
      Everything on it is baked into one image at 2x, so it looks the same in every inbox. */
@@ -8572,7 +8754,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     const cv = box.querySelector('canvas'), hnds = box.querySelector('.hnds');
     let r = A.sanitize(tgt.owner[tgt.key]), active = Math.max(0, r.layers.findIndex(l => o.activeId ? l.id === o.activeId : l.role === 'product' || l.role === 'seat' || l.role === 'fabric'));
     if (active < 0) active = r.layers.length - 1;
-    let mobile = api.device() === 'mobile', dragging = false, geo = {}, boxes = [], raf = 0, swapOpen = false, bgOpen = false, trayOpen = isCanvas, trayList = [], hBase = null;
+    let mobile = api.device() === 'mobile', dragging = false, geo = {}, boxes = [], raf = 0, swapOpen = false, bgOpen = false, trayOpen = isCanvas && r.layers.length < 2, trayList = [], hBase = null, linkOpen = false;
     const sel = () => frame.contentDocument && (frame.contentDocument.querySelector('.f-mob [data-sel="' + path + '.image"]') && mobile ? frame.contentDocument.querySelector('.f-mob [data-sel="' + path + '.image"]') : frame.contentDocument.querySelector('[data-sel="' + path + '.image"]') || frame.contentDocument.querySelector('[data-sel="' + path + '"] img'));
 
     function rect() { const el = sel(); if (!el) return null; const rr = el.getBoundingClientRect(); return rr.width ? rr : null; }
@@ -8630,7 +8812,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (!r.layers.length) { bar.innerHTML = addRow + '<div class="lrow"><span class="hint">Empty canvas. Add text, a shape or an image, or drag an asset in.</span><span style="flex:1"></span><button class="lb accent" data-a="done">Done</button></div>' + extra; return; }
       const l = L(), v = V(), role = roleOf(l), st = studioOf(l), cutout = l.kind === 'cutout';
       const chips = r.layers.map((x, i) => '<button class="chipl' + (i === active ? ' on' : '') + (x.hidden || (mobile && x.m && x.m.hidden) ? ' off' : '') + '" data-layer="' + i + '" aria-pressed="' + (i === active) + '" title="' + esc(nameOf(x)) + '"><i style="background-image:url(&quot;' + esc(thumbOf(x) || '') + '&quot;)"></i><span>' + (x.locked ? '🔒 ' : '') + esc(UI.trim ? UI.trim(nameOf(x), 18) : nameOf(x)) + '</span></button>').reverse().join('');
-      let h = addRow + '<div class="lrow lhead"><div class="lchips" role="group" aria-label="Layers, top first">' + chips + '</div><span style="flex:1"></span>' +
+      let h = addRow + (isCanvas && layersOpen ? layersList() : '') + '<div class="lrow lhead">' + (isCanvas ? '<button class="lb" data-a="layers" aria-pressed="' + layersOpen + '" title="Show or hide the Layers panel">☰ Layers</button>' : '<div class="lchips" role="group" aria-label="Layers, top first">' + chips + '</div>') + '<span style="flex:1"></span>' +
         '<div class="seg sm" role="group" aria-label="Edit for"><button data-view="desktop" aria-pressed="' + !mobile + '">Desktop</button><button data-view="mobile" aria-pressed="' + mobile + '">Mobile</button></div>' +
         '<button class="lb" data-a="undo" title="Undo (⌘Z)">↶</button><button class="lb" data-a="savearr" title="Save this arrangement to the library">☆ Save</button><button class="lb accent" data-a="done">Done</button></div>';
       if (l.locked) {
@@ -8648,10 +8830,10 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (l.kind === 'rect') h += rng('rw', 'Width', Math.round(l.w * 100), 2, 300, 1, '%', true) + rng('size', 'Height', Math.round(v.size * 100), 1, 300, 1, '%', true);
       if (cutout && l.fit === 'free' || l.kind === 'text' || l.kind === 'rect') h += rng('rot', 'Rotate', Math.round(v.rot), -180, 180, 1, '°', true);
       if (cutout && l.fit === 'width') h += rng('depth', 'Depth', Math.round(l.depth * 100), 30, 200, 1, '%', true);
-      h += '<div class="lgrp"><button class="lb" data-a="lock" title="Lock this layer so it can’t be moved or edited">🔒 Lock</button><button class="lb" data-a="flipX" aria-pressed="' + l.flipX + '" title="Flip horizontally">⇋ Flip</button>' + (role !== 'seat' && role !== 'stage' && role !== 'scene' ? '<button class="lb" data-a="flipY" aria-pressed="' + l.flipY + '" title="Flip vertically">⇅</button>' : '') +
+      h += '<div class="lgrp"><button class="lb" data-a="lock" title="Lock this layer so it can’t be moved or edited">🔒 Lock</button><button class="lb" data-a="link" aria-pressed="' + !!l.link + '" title="Link this element (⌘K)">🔗 Link</button><button class="lb" data-a="flipX" aria-pressed="' + l.flipX + '" title="Flip horizontally">⇋ Flip</button>' + (role !== 'seat' && role !== 'stage' && role !== 'scene' ? '<button class="lb" data-a="flipY" aria-pressed="' + l.flipY + '" title="Flip vertically">⇅</button>' : '') +
         '<button class="lb" data-a="bottom" title="Send to back" aria-label="Send to back">⤓</button><button class="lb" data-a="back" title="Send backward" aria-label="Send backward">↓ Back</button><button class="lb" data-a="fwd" title="Bring forward" aria-label="Bring forward">↑ Fwd</button><button class="lb" data-a="top" title="Bring to front" aria-label="Bring to front">⤒</button>' +
         (mobile ? '<button class="lb" data-a="mhide" aria-pressed="' + !!(l.m && l.m.hidden) + '">Hide on mobile</button><button class="lb" data-a="mreset" title="Use the desktop arrangement on mobile">Match desktop</button>' : '<button class="lb" data-a="dup" title="Duplicate">⧉</button><button class="lb" data-a="reset" title="Reset this layer to its studio defaults">Reset</button><button class="lb" data-a="del" title="Delete layer" aria-label="Delete layer">✕</button>') + '</div>';
-      h += '</div><div class="lrow ctl lsub">';
+      h += '</div>' + (isCanvas && (linkOpen || l.link) ? '<div class="lrow ctl llink"><b class="lname">🔗 Link<small>Opens when this element is clicked</small></b><input class="lurl" type="url" data-k="llink" placeholder="https://…" value="' + esc(l.link || '') + '" aria-label="Link address" spellcheck="false">' + (l.link ? '<button class="lb" data-a="unlink">Remove link</button>' : '') + '</div>' : '') + '<div class="lrow ctl lsub">';
       if (l.kind === 'text') {
         const fonts = (F.fx ? F.fx.fonts.list() : Object.keys(F.fontStacks || {})); if (!fonts.includes(l.font)) fonts.unshift(l.font);
         h += '<textarea class="ltext" data-t="text" rows="2" aria-label="Text">' + esc(l.text) + '</textarea>' +
@@ -8702,6 +8884,81 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     const fxDefault = (k, l) => ({ glow: { c: l.color, b: 30, a: .9 }, outline: { w: .06, c: F.luminance(l.color) > .5 ? '#1d1b18' : '#ffffff' }, hl: { c: '#fff2a8', pad: .3, r: .4, a: 1 },
       grad: { c2: '#c8462b', angle: 90 }, echo: { c: F.mix(l.color, '#000000', .55), d: .08, angle: 135 } })[k];
     const FXS = { 'outline.w': 100, 'hl.pad': 100, 'hl.r': 100, 'echo.d': 100, 'glow.a': 100 };
+    function layersList() {
+      const rows = r.layers.map((x, i) => '<div class="lli' + (i === active ? ' on' : '') + (x.hidden ? ' off' : '') + '" data-layer="' + i + '" role="option" aria-selected="' + (i === active) + '">' +
+        '<span class="lgr" data-lgrip="' + i + '" title="Drag to reorder" aria-hidden="true">⋮⋮</span><i style="background-image:url(&quot;' + esc(thumbOf(x) || '') + '&quot;)' + (x.kind === 'text' || x.kind === 'rect' || x.kind === 'circle' ? ';background-color:' + esc(x.color) : '') + '">' + (x.kind === 'text' ? 'T' : '') + '</i>' +
+        '<span class="lnm" data-lname="' + i + '" title="Double-click to rename">' + esc(nameOf(x)) + '</span>' + (x.link ? '<span class="lic" title="' + esc(x.link) + '">🔗</span>' : '') +
+        '<button class="lic2" data-lvis="' + i + '" aria-pressed="' + !x.hidden + '" title="' + (x.hidden ? 'Show' : 'Hide') + '" aria-label="' + (x.hidden ? 'Show' : 'Hide') + ' layer">' + (x.hidden ? '◌' : '◉') + '</button>' +
+        '<button class="lic2" data-llock="' + i + '" aria-pressed="' + !!x.locked + '" title="' + (x.locked ? 'Unlock' : 'Lock') + '" aria-label="' + (x.locked ? 'Unlock' : 'Lock') + ' layer">' + (x.locked ? '🔒' : '🔓') + '</button></div>').reverse().join('');
+      return '<div class="lrow llist"><div class="llhead"><b>Layers</b><small>' + r.layers.length + ' · top first · drag to reorder</small></div><div class="llrows" role="listbox" aria-label="Layers">' + rows + '</div></div>';
+    }
+    async function alignTo(where) {
+      const l = L(); if (!l || l.locked) return; const b = boxes[active]; if (!b) return; const img = await imgOf(l), v = { ...A.view(l, mobile) };
+      let cx = b.cx, cy = b.cy;
+      if (where === 'left') cx = b.w / 2; if (where === 'center') cx = r.w / 2; if (where === 'right') cx = r.w - b.w / 2;
+      if (where === 'top') cy = b.h / 2; if (where === 'middle') cy = r.h / 2; if (where === 'bottom') cy = r.h - b.h / 2;
+      if ((v.anchor || 'free') !== 'free') { v.anchor = 'free'; if (!mobile) l.anchor = 'free'; }
+      const p = A.pinFor(r, v, img, cx, cy, geo); setView('x', +p.x.toFixed(4)); setView('y', +p.y.toFixed(4)); commit('Aligned to the ' + ({ left: 'left edge', center: 'centre', right: 'right edge', top: 'top', middle: 'middle', bottom: 'bottom' })[where] + '.');
+    }
+    function copyLayer() { const l = L(); if (!l) return; CLIP = F.clone(l); F.toast('Copied ' + nameOf(l) + '. Paste it with ⌘V on any canvas.'); }
+    function pasteLayer() {
+      if (!CLIP) return F.toast('Nothing copied yet. Right-click a layer and choose Copy.');
+      if (r.layers.length >= MAX) return F.toast('A canvas holds up to ' + MAX + ' layers.');
+      const d = F.clone(CLIP); d.id = newId(); delete d.locked; if (r.layers.some(x => x.id === CLIP.id) && d.fit === 'free') { d.x += .03; d.y += .03; }
+      r.layers.push(d); active = r.layers.length - 1; commit(nameOf(d) + ' pasted.'); drawBar();
+    }
+    function copyLayerStyle() { const l = L(); if (!l) return; SCLIP = { kind: l.kind }; STYLE_KEYS.forEach(k => { if (l[k] !== undefined) SCLIP[k] = F.clone(l[k]); }); F.toast('Style copied. Paste it onto another layer with ⌥⌘V.'); }
+    function pasteLayerStyle() {
+      const l = L(); if (!l || !SCLIP) return; if (l.locked) return F.toast('Unlock ' + nameOf(l) + ' first.');
+      STYLE_KEYS.forEach(k => { if (k in SCLIP && (l.kind === SCLIP.kind || ['color', 'opacity', 'blend', 'radius'].includes(k))) l[k] = F.clone(SCLIP[k]); });
+      if (l.kind === 'text' && F.fx) F.fx.fonts.ready(l.font, l.weight, l.italic).then(() => commit('Style pasted.')); else commit('Style pasted.'); drawBar();
+    }
+    function openLink() { const l = L(); if (!l) return; if (l.locked) return F.toast('Unlock ' + nameOf(l) + ' first.'); linkOpen = true; drawBar(); placeBar(); const u = bar.querySelector('.lurl'); if (u) { u.focus(); u.select(); } }
+    function colourOf(l, at) {
+      if (l.locked) return F.toast('Unlock ' + nameOf(l) + ' first.');
+      UI.colorPop(at, { value: l.color, title: l.kind === 'text' ? 'Text colour' : 'Colour', onPick: (h, done) => { l.color = h; draw(); if (done) { commit(); drawBar(); } } });
+    }
+    function layerMenu(at) {
+      const l = L(); if (!l) return [];
+      const lk = !!l.locked, txt = l.kind === 'text', shape = l.kind === 'rect' || l.kind === 'circle';
+      const order = [{ icon: '⤒', label: 'Bring to front', run: () => act('top') }, { icon: '↑', label: 'Bring forward', run: () => act('fwd') }, { icon: '↓', label: 'Send backward', run: () => act('back') }, { icon: '⤓', label: 'Send to back', run: () => act('bottom') }, { sep: true }, { icon: '☰', label: layersOpen ? 'Hide the Layers panel' : 'Show the Layers panel', run: () => { layersOpen = !layersOpen; drawBar(); placeBar(); } }];
+      const align = [['left', '⇤', 'Left'], ['center', '↔', 'Centre'], ['right', '⇥', 'Right'], ['top', '⤒', 'Top'], ['middle', '↕', 'Middle'], ['bottom', '⤓', 'Bottom']].map(([k, i, t]) => ({ icon: i, label: t, run: () => alignTo(k) }));
+      return [
+        { icon: '⧉', label: 'Copy', kbd: '⌘C', run: copyLayer },
+        { icon: '🖌', label: 'Copy style', kbd: '⌥⌘C', run: copyLayerStyle },
+        { icon: '📋', label: 'Paste', kbd: '⌘V', run: pasteLayer, disabled: !CLIP },
+        SCLIP ? { icon: '🖌', label: 'Paste style', kbd: '⌥⌘V', run: pasteLayerStyle, disabled: lk } : null,
+        { icon: '⊕', label: 'Duplicate', kbd: '⌘D', run: dupActive },
+        { icon: '🗑', label: 'Delete', kbd: '⌫', run: removeActive, danger: true, disabled: lk },
+        { sep: true },
+        { icon: '☰', label: 'Layer', sub: order, disabled: lk },
+        { icon: '⊞', label: 'Align to page', sub: align, disabled: lk },
+        { sep: true },
+        txt ? { icon: '✎', label: 'Edit text', kbd: '↵', run: () => editText(active), disabled: lk } : null,
+        txt || shape ? { label: txt ? 'Text colour' : 'Colour', swatch: l.color, run: () => colourOf(l, at), disabled: lk } : null,
+        txt ? { icon: '✦', label: 'Text effects', run: () => { const fx = bar.querySelector('.lfx'); fx && fx.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, disabled: lk } : null,
+        { icon: lk ? '🔓' : '🔒', label: lk ? 'Unlock' : 'Lock', run: () => act('lock') },
+        { icon: '🔗', label: l.link ? 'Edit link' : 'Link', kbd: '⌘K', run: openLink, disabled: lk },
+        { icon: '⇋', label: 'Flip horizontally', run: () => act('flipX'), disabled: lk },
+        { icon: l.hidden ? '◉' : '◌', label: l.hidden ? 'Show layer' : 'Hide layer', run: () => { if (l.hidden) delete l.hidden; else l.hidden = true; commit(); drawBar(); drawHandles(); } }
+      ];
+    }
+    function canvasMenu(at) {
+      return [
+        { head: 'Canvas' },
+        { icon: '📋', label: 'Paste', kbd: '⌘V', run: pasteLayer, disabled: !CLIP },
+        { icon: 'T', label: 'Add text', run: () => addBasic('text', at.pt) },
+        { icon: '▭', label: 'Add shape', run: () => addBasic('rect', at.pt) },
+        { icon: '◯', label: 'Add circle', run: () => addBasic('circle', at.pt) },
+        { icon: '🖼', label: 'Add image…', run: () => act('addimg') },
+        { sep: true },
+        { label: 'Background colour', swatch: r.bg.c1, run: () => UI.colorPop(at, { value: r.bg.c1, title: 'Background colour', onPick: (h, done) => { r.bg.c1 = h; if (r.bg.mode === 'solid') r.bg.c2 = h; draw(); if (done) { commit(); drawBar(); } } }) },
+        { icon: '☰', label: layersOpen ? 'Hide the Layers panel' : 'Show the Layers panel', run: () => { layersOpen = !layersOpen; drawBar(); placeBar(); } },
+        { icon: '✓', label: 'Done', run: () => close() }
+      ];
+    }
+    /* Run a toolbar action as if its button had been pressed. */
+    function act(a) { const b = document.createElement('button'); b.dataset.a = a; b.className = 'lb'; b.style.display = 'none'; bar.append(b); b.click(); b.remove(); }
     function fxRow(l) {
       const te = l.te || {}, col = (k, v, lab) => '<label class="lc"><span>' + lab + '</span><input type="color" data-k="tec.' + k + '" value="' + esc(v) + '" aria-label="' + esc(lab) + '"></label>';
       let h = '<div class="lrow ctl lfx"><b class="lname">Text effects<small>Combine any of them</small></b><div class="lgrp">' +
@@ -8816,6 +9073,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     bar.addEventListener('input', e => {
       if (e.target.dataset.t === 'text') { const l = L(); if (l && l.kind === 'text') { l.text = e.target.value; draw(); kc(); } return; }
       const k = e.target.dataset.k || e.target.dataset.kn; if (!k) return;
+      if (k === 'llink') return;
       let v = +e.target.value; const l = L();
       if (e.target.dataset.kn) { const range = bar.querySelector('[data-k="' + k + '"]'); if (range) range.value = v; } else { const n = bar.querySelector('[data-kn="' + k + '"]'); if (n) n.value = e.target.value; }
       if (k.startsWith('tec.')) { const [, e1, p1] = k.split('.'); if (l.te && l.te[e1]) { l.te[e1][p1] = e.target.value; draw(); } return; }
@@ -8858,6 +9116,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (k === 'font') { l.font = e.target.value; const ff = F.fx ? F.fx.fonts.ready(l.font, l.weight, l.italic) : Promise.resolve(); ff.then(() => commit()); return; }
       if (k === 'weight') { l.weight = +e.target.value; commit(); return; }
       if (k === 'lcolor') { l.color = e.target.value; commit(); return; }
+      if (k === 'llink') { const v0 = e.target.value.trim(); const u = !v0 ? '' : /^(https?:|mailto:|tel:|\{\{)/i.test(v0) ? v0 : /^[\w.-]+\.[a-z]{2,}/i.test(v0) ? 'https://' + v0 : null; if (u === null) { F.toast('That doesn’t look like a web address. Try https://…'); return; } if (u) l.link = u; else delete l.link; commit(u ? 'Linked to ' + u.replace(/^https?:\/\//, '').slice(0, 50) + '. It works in the exported email.' : 'Link removed.'); drawBar(); return; }
       if (k.startsWith('tec.') || k.startsWith('te.') || k === 'curve') { commit(); return; }
       if (k === 'ccorner') { F.styles.set(api.draft, path + '.image', 'radius', +e.target.value || undefined); commit(+e.target.value ? 'Canvas corners rounded to ' + e.target.value + ' px in the email.' : ''); return; }
       if (k === 'fxpreset') { const pz = FXP[e.target.value]; if (!pz) return; l.te = pz[1](l); if (pz[2]) l.shadow = { ...l.shadow, on: true, blur: 24, opacity: .3, distance: 16 }; commit(pz[0] + ' style applied. Fine-tune it with the effect controls.'); drawBar(); return; }
@@ -8871,6 +9130,9 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (k === 'cropzoom') drawBar();
     });
     bar.addEventListener('click', e => {
+      const vb = e.target.closest('[data-lvis]'); if (vb) { const x = r.layers[+vb.dataset.lvis]; if (x.hidden) delete x.hidden; else x.hidden = true; commit(); drawBar(); drawHandles(); return; }
+      const lb2 = e.target.closest('[data-llock]'); if (lb2) { const x = r.layers[+lb2.dataset.llock]; if (x.locked) delete x.locked; else x.locked = true; commit(x.locked ? nameOf(x) + ' locked.' : nameOf(x) + ' unlocked.'); drawBar(); drawHandles(); return; }
+      if (e.target.closest('[data-lgrip]')) return;
       const ch = e.target.closest('[data-layer]'); if (ch) { active = +ch.dataset.layer; swapOpen = false; drawBar(); drawHandles(); placeBar(); return; }
       const vw = e.target.closest('[data-view]'); if (vw) { api.setDevice(vw.dataset.view); setTimeout(reposition, F.reducedMotion() ? 60 : 420); return; }
       const sw = e.target.closest('[data-swap]'); if (sw) { const it = F.collection.get(sw.dataset.swap), l = L(); const old = nameOf(l); l.src = it.token; l.name = it.name; l.role = it.role; if (it.editorial) l.editorial = true; else delete l.editorial; swapOpen = false; commit('Swapped ' + old + ' for ' + it.name + '. Position, scale and shadow kept.'); drawBar(); return; }
@@ -8887,6 +9149,9 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (a === 'bg') { bgOpen = !bgOpen; drawBar(); placeBar(); return; }
       if (a === 'tray') { trayOpen = !trayOpen; drawBar(); placeBar(); return; }
       if (!l) return;
+      if (a === 'layers') { layersOpen = !layersOpen; drawBar(); placeBar(); return; }
+      if (a === 'link') { if (l.link || linkOpen) { linkOpen = !linkOpen && !l.link; if (l.link) { const u = bar.querySelector('.lurl'); u && u.focus(); return; } drawBar(); placeBar(); return; } return openLink(); }
+      if (a === 'unlink') { delete l.link; linkOpen = false; commit('Link removed.'); drawBar(); return; }
       if (a === 'lock') { if (l.locked) delete l.locked; else l.locked = true; commit(l.locked ? nameOf(l) + ' is locked.' : nameOf(l) + ' is unlocked.'); drawBar(); drawHandles(); return; }
       if (l.locked) return F.toast('Unlock ' + nameOf(l) + ' first.');
       if (a === 'italic' || a === 'upper') { l[a] = !l[a]; commit(); drawBar(); return; }
@@ -8975,6 +9240,49 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     });
     const end = () => { if (!drag) return; const moved = drag.moved, mode = drag.mode; drag = null; dragging = false; guides(false, false); if (moved) commit(mode === 'height' ? 'Canvas height ' + Math.round(r.h / 2) + ' px.' : ''); else draw(); };
     box.addEventListener('dblclick', e => { const h = e.target.closest('.hnd:not(.locked)') || document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains('hnd') && box.contains(x) && r.layers[+x.dataset.i] && r.layers[+x.dataset.i].kind === 'text'); if (!h) return; const i = +h.dataset.i; if (r.layers[i] && r.layers[i].kind === 'text' && !r.layers[i].locked) { e.preventDefault(); active = i; drawBar(); drawHandles(); editText(i); } });
+    /* Right-click: the layer under the pointer (locked ones too, so they can be unlocked), else the canvas. */
+    box.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      const br = box.getBoundingClientRect(), s = box.clientWidth / r.w, px = (e.clientX - br.left) / s, py = (e.clientY - br.top) / s;
+      let hit = -1, full = -1;
+      for (let i = boxes.length - 1; i >= 0; i--) {
+        const b = boxes[i], l = r.layers[i]; if (!b || b.hidden || !l) continue;
+        if (Math.abs(px - b.cx) <= b.w / 2 && Math.abs(py - b.cy) <= b.h / 2) { if (l.fit === 'cover' || (l.kind === 'photo' && l.w >= .98 && l.size >= .98)) { if (full < 0) full = i; continue; } hit = i; break; }
+      }
+      if (hit < 0) hit = full;
+      const at = { x: e.clientX, y: e.clientY, pt: { x: F.clamp(px / r.w, 0, 1), y: F.clamp(py / r.h, 0, 1) } };
+      if (hit >= 0) { active = hit; swapOpen = false; drawBar(); drawHandles(); UI.menu(layerMenu(at), e.clientX, e.clientY); }
+      else UI.menu(canvasMenu(at), e.clientX, e.clientY);
+    });
+    /* Layers panel: double-click a name to rename, drag the grip to reorder. */
+    bar.addEventListener('dblclick', e => {
+      const n = e.target.closest('[data-lname]'); if (!n) return;
+      const i = +n.dataset.lname, l = r.layers[i]; if (!l) return;
+      const inp = document.createElement('input'); inp.className = 'lren'; inp.value = nameOf(l); inp.setAttribute('aria-label', 'Layer name'); n.replaceWith(inp); inp.focus(); inp.select();
+      const done = ok => { if (ok) { const v = inp.value.trim(); if (v && v !== nameOf(l)) l.label = v.slice(0, 60); else if (!v) delete l.label; commit(); } drawBar(); };
+      inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); inp.onblur = null; done(true); } if (ev.key === 'Escape') { ev.preventDefault(); inp.onblur = null; done(false); } });
+      inp.onblur = () => done(true);
+    });
+    bar.addEventListener('pointerdown', e => {
+      const g = e.target.closest('[data-lgrip]'); if (!g) return;
+      e.preventDefault(); const from = +g.dataset.lgrip, row = g.closest('.lli'), list = row.parentElement; row.classList.add('dragging');
+      let to = from;
+      const mv = ev => {
+        const rows = [...list.querySelectorAll('.lli')]; rows.forEach(x => x.classList.remove('dropabove', 'dropbelow'));
+        const over = rows.find(x => { const q = x.getBoundingClientRect(); return ev.clientY >= q.top && ev.clientY < q.bottom; });
+        if (!over) return; const q = over.getBoundingClientRect(), j = +over.dataset.layer, above = ev.clientY < q.top + q.height / 2;
+        over.classList.add(above ? 'dropabove' : 'dropbelow');
+        /* The list is top first, so "above" in the list means higher in the stack. */
+        to = above ? j + (j < from ? 1 : 0) : j - (j > from ? 1 : 0);
+        to = F.clamp(to, 0, r.layers.length - 1);
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+        if (to !== from) { const [m] = r.layers.splice(from, 1); r.layers.splice(to, 0, m); active = to; commit(nameOf(m) + ' moved ' + (to > from ? 'up' : 'down') + ' the stack.'); }
+        drawBar(); drawHandles();
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    });
     box.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); box.classList.add('dropping'); } });
     box.addEventListener('dragleave', () => box.classList.remove('dropping'));
     box.addEventListener('drop', e => { const files = [...((e.dataTransfer && e.dataTransfer.files) || [])]; box.classList.remove('dropping'); if (!files.length) return; e.preventDefault(); e.stopPropagation(); uploadFiles(files, ptOf(e)); });
@@ -9002,6 +9310,11 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const l = L(); if (!l) return; const v = V(), st = e.shiftKey ? .05 : .01;
       if (e.key === 'Escape') { e.preventDefault(); return close(); }
       if (e.target !== box) return;
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && !e.altKey && e.key.toLowerCase() === 'c') { e.preventDefault(); return copyLayer(); }
+      if (mod && !e.altKey && e.key.toLowerCase() === 'v') { e.preventDefault(); return pasteLayer(); }
+      if (mod && e.altKey && e.code === 'KeyC') { e.preventDefault(); return copyLayerStyle(); }
+      if (mod && e.altKey && e.code === 'KeyV') { e.preventDefault(); return pasteLayerStyle(); }
       if (l.locked && ['Delete', 'Backspace', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-'].includes(e.key)) { e.preventDefault(); return F.toast('Unlock ' + nameOf(l) + ' first.'); }
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return removeActive(); }
       if ((e.metaKey || e.ctrlKey) && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); return dupActive(); }
@@ -9025,6 +9338,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
 
     S = {
       path, reposition, addLayer, addImage, isCanvas, box, bar,
+      linkKey: () => { if (!L()) return false; openLink(); return true; },
       focusLayer: id => { const i = r.layers.findIndex(l => l.id === id); if (i >= 0) { active = i; drawBar(); drawHandles(); } },
       destroy() { cancelAnimationFrame(raf); if (ro) ro.disconnect(); document.removeEventListener('toggle', onToggle, true); box.remove(); bar.remove(); cw.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); document.removeEventListener('pointerdown', outside, true); }
     };
@@ -10453,6 +10767,158 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
 })();
 
 </script>
+<script>/* src/ui/ctxmenu.js */
+/* Right-click menus and a Canva-style colour picker, shared by the editor, the free canvas and every colour field. */
+(() => {
+  const F = window.Folio, UI = F.ui, esc = F.esc;
+  const hex6 = v => { const h = F.hex(v, ''); return h ? h.toLowerCase() : ''; };
+  F.rgbHex = v => {
+    if (!v) return ''; if (v[0] === '#') return hex6(v);
+    const m = String(v).match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i); if (!m) return '';
+    return '#' + [m[1], m[2], m[3]].map(n => (+n).toString(16).padStart(2, '0')).join('');
+  };
+
+  /* ---------- Menu ---------- */
+  let menuEl = null, menuOff = null;
+  function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } if (menuOff) { menuOff(); menuOff = null; } }
+  /* items: { label, kbd, run, danger, disabled, swatch, hint } or { sep: true } or { head: 'Title' } */
+  UI.menu = (items, x, y) => {
+    closeMenu(); closePop();
+    items = items.filter(Boolean).map(it => it.sub ? { ...it, run: a => UI.menu(it.sub, a.rect.right - 4, a.rect.top - 6), arrow: true } : it);
+    const list = items.filter((it, i, a) => !(it.sep && (i === 0 || a[i - 1].sep || i === a.length - 1)));
+    menuEl = document.createElement('div'); menuEl.className = 'cmenu'; menuEl.setAttribute('role', 'menu');
+    menuEl.innerHTML = list.map((it, i) => it.sep ? '<hr>' : it.head ? '<p class="mhead">' + esc(it.head) + '</p>' :
+      '<button type="button" role="menuitem" data-mi="' + i + '"' + (it.disabled ? ' disabled' : '') + ' class="' + (it.danger ? 'danger' : '') + '">' +
+      '<span class="mic" aria-hidden="true">' + (it.swatch ? '<i class="msw" style="background:' + esc(it.swatch) + '"></i>' : esc(it.icon || '')) + '</span>' +
+      '<span class="mlb">' + esc(it.label) + (it.hint ? '<small>' + esc(it.hint) + '</small>' : '') + '</span>' + (it.kbd ? '<kbd>' + esc(it.kbd) + '</kbd>' : '') + (it.arrow ? '<span class="marr" aria-hidden="true">›</span>' : '') + '</button>').join('');
+    document.body.append(menuEl);
+    const w = menuEl.offsetWidth, h = menuEl.offsetHeight;
+    menuEl.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
+    menuEl.style.top = Math.max(8, y + h > innerHeight - 8 ? y - h : y) + 'px';
+    const btns = [...menuEl.querySelectorAll('button:not([disabled])')];
+    menuEl.addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b || b.disabled) return; const it = list[+b.dataset.mi]; const r = b.getBoundingClientRect(); closeMenu(); it.run && it.run({ x: r.right, y: r.top, rect: r }); });
+    const key = e => {
+      if (!menuEl) return;
+      const i = btns.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); (btns[(i + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length] || btns[0]).focus(); }
+    };
+    const out = e => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); };
+    const gone = () => closeMenu();
+    setTimeout(() => { document.addEventListener('pointerdown', out, true); }, 0);
+    document.addEventListener('keydown', key, true); window.addEventListener('resize', gone); window.addEventListener('blur', gone);
+    menuOff = () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); window.removeEventListener('resize', gone); window.removeEventListener('blur', gone); };
+    (btns[0] || menuEl).focus({ preventScroll: true });
+    return menuEl;
+  };
+  UI.closeMenu = closeMenu;
+
+  /* ---------- Colour picker ---------- */
+  const DEFAULTS = ['#000000', '#545454', '#737373', '#a6a6a6', '#d9d9d9', '#ffffff',
+    '#ff3131', '#ff5757', '#ff66c4', '#cb6ce6', '#8c52ff', '#5e17eb',
+    '#0097b2', '#0cc0df', '#5ce1e6', '#38b6ff', '#5170ff', '#004aad',
+    '#00bf63', '#7ed957', '#c1ff72', '#ffde59', '#ffbd59', '#ff914d',
+    '#3d3b22', '#6c6a3c', '#a44a2c', '#c8462b', '#f6ede1', '#1d1b18'];
+  const RKEY = 'folio-recent-colours';
+  const recent = () => { try { return (JSON.parse(localStorage.getItem(RKEY) || '[]') || []).filter(x => hex6(x)).slice(0, 12); } catch (e) { return []; } };
+  const remember = h => { h = hex6(h); if (!h) return; try { localStorage.setItem(RKEY, JSON.stringify([h].concat(recent().filter(x => x !== h)).slice(0, 12))); } catch (e) { /* storage blocked */ } };
+  function documentColours() {
+    const d = UI.current && UI.current.draft; if (!d) return [];
+    const count = new Map();
+    const walk = (o, k) => {
+      if (typeof o === 'string') { if (/^#[0-9a-f]{6}$/i.test(o) && !/^(src|image|url|logo)/i.test(k || '')) count.set(o.toLowerCase(), (count.get(o.toLowerCase()) || 0) + 1); return; }
+      if (Array.isArray(o)) { o.forEach(x => walk(x, k)); return; }
+      if (o && typeof o === 'object') Object.keys(o).forEach(kk => { if (!['comments', 'review', 'versions', 'kept'].includes(kk)) walk(o[kk], kk); });
+    };
+    walk(d, '');
+    return [...count.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 18);
+  }
+  const brandColours = () => { try { const p = F.clients.active().palette || {}; return [...new Set(Object.values(p).map(hex6).filter(Boolean))]; } catch (e) { return []; } };
+  const hsv2hex = (h, s, v) => { const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+  const hex2hsv = hx => {
+    const n = parseInt(hex6(hx).slice(1) || '000000', 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: (h * 60 + 360) % 360, s: mx ? d / mx : 0, v: mx };
+  };
+
+  let popEl = null, popOff = null;
+  function closePop() { if (popEl) { popEl.remove(); popEl = null; } if (popOff) { const f = popOff; popOff = null; f(); } }
+  /* anchor: DOMRect or {x, y}. o: { value, title, onPick(hex, done), allowNone, onNone } */
+  UI.colorPop = (anchor, o = {}) => {
+    closeMenu(); closePop();
+    let cur = hex6(o.value) || '#000000', hsv = hex2hsv(cur), custom = false;
+    popEl = document.createElement('div'); popEl.className = 'cpop'; popEl.setAttribute('role', 'dialog'); popEl.setAttribute('aria-label', o.title || 'Colour');
+    const sw = (h, lab) => '<button type="button" class="csw' + (h === cur ? ' on' : '') + '" data-c="' + h + '" style="background:' + h + '" title="' + esc((lab ? lab + ' · ' : '') + h.toUpperCase()) + '" aria-label="' + esc(h) + '"></button>';
+    const section = (t, arr, extra = '') => arr.length || extra ? '<p class="chead">' + esc(t) + '</p><div class="cgrid">' + extra + arr.map(h => sw(h)).join('') + '</div>' : '';
+    function draw() {
+      const docs = documentColours(), brand = brandColours(), rec = recent();
+      popEl.innerHTML = '<div class="ctop"><b>' + esc(o.title || 'Colour') + '</b><button type="button" class="cx" data-cx aria-label="Close">✕</button></div>' +
+        '<div class="crow"><span class="cnow" style="background:' + cur + '"></span><input class="chex" value="' + cur.toUpperCase() + '" aria-label="Hex colour" spellcheck="false" maxlength="7">' +
+        ('EyeDropper' in window ? '<button type="button" class="ctool" data-eye title="Pick a colour from anywhere on screen">⌖</button>' : '') + '</div>' +
+        (custom ? '<div class="cspec" style="background:linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,hsl(' + Math.round(hsv.h) + ',100%,50%))"><i style="left:' + hsv.s * 100 + '%;top:' + (1 - hsv.v) * 100 + '%"></i></div><input type="range" class="chue" min="0" max="360" value="' + Math.round(hsv.h) + '" aria-label="Hue">' : '') +
+        '<div class="cbody">' +
+        section('Document colours', docs, '<button type="button" class="csw cadd" data-custom title="New colour" aria-label="New colour">' + (custom ? '−' : '＋') + '</button>') +
+        section('Brand colours', brand) + section('Recently used', rec) + section('Default colours', DEFAULTS) +
+        (o.allowNone ? '<button type="button" class="btn sm ghost" data-none style="margin-top:8px">Use the default</button>' : '') + '</div>';
+    }
+    const apply = (h, done) => { h = hex6(h); if (!h) return; cur = h; if (done) remember(h); o.onPick && o.onPick(h, !!done); };
+    function refreshTop() { const n = popEl.querySelector('.cnow'); if (n) n.style.background = cur; const hx = popEl.querySelector('.chex'); if (hx && document.activeElement !== hx) hx.value = cur.toUpperCase(); popEl.querySelectorAll('.csw').forEach(b => b.classList.toggle('on', b.dataset.c === cur)); }
+    draw(); document.body.append(popEl);
+    const place = () => {
+      const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor, w = popEl.offsetWidth, h = popEl.offsetHeight;
+      const ax = r.left != null ? r.left : r.x, ay = r.bottom != null ? r.bottom + 6 : r.y;
+      popEl.style.left = Math.max(8, Math.min(ax, innerWidth - w - 8)) + 'px';
+      popEl.style.top = Math.max(8, ay + h > innerHeight - 8 ? Math.max(8, (r.top != null ? r.top : r.y) - h - 6) : ay) + 'px';
+    };
+    place();
+    let spec = null;
+    popEl.addEventListener('click', async e => {
+      if (e.target.closest('[data-cx]')) return closePop();
+      const s = e.target.closest('[data-c]'); if (s) { apply(s.dataset.c, true); refreshTop(); return; }
+      if (e.target.closest('[data-custom]')) { custom = !custom; hsv = hex2hsv(cur); draw(); place(); return; }
+      if (e.target.closest('[data-none]')) { o.onNone && o.onNone(); closePop(); return; }
+      if (e.target.closest('[data-eye]')) { try { const r = await new window.EyeDropper().open(); apply(r.sRGBHex, true); draw(); } catch (err) { /* cancelled */ } }
+    });
+    popEl.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(); return; }
+      if (e.target.classList.contains('chex') && e.key === 'Enter') { e.preventDefault(); const v = e.target.value.trim(); const h = hex6(v[0] === '#' ? v : '#' + v); if (h) { apply(h, true); refreshTop(); } else F.toast('Type a hex colour such as #C8462B.'); }
+      e.stopPropagation();
+    });
+    popEl.addEventListener('input', e => {
+      if (e.target.classList.contains('chue')) { hsv.h = +e.target.value; apply(hsv2hex(hsv.h, hsv.s, hsv.v), false); const sp = popEl.querySelector('.cspec'); sp.style.background = 'linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,hsl(' + Math.round(hsv.h) + ',100%,50%))'; refreshTop(); }
+      if (e.target.classList.contains('chex')) { const v = e.target.value.trim(); const h = /^#?[0-9a-f]{6}$/i.test(v) ? hex6(v[0] === '#' ? v : '#' + v) : ''; if (h) { apply(h, false); refreshTop(); } }
+    });
+    popEl.addEventListener('change', e => { if (e.target.classList.contains('chue')) apply(cur, true); });
+    popEl.addEventListener('pointerdown', e => {
+      const sp = e.target.closest('.cspec'); if (!sp) return;
+      e.preventDefault(); spec = sp.getBoundingClientRect(); sp.setPointerCapture(e.pointerId);
+      const mv = ev => { hsv.s = F.clamp((ev.clientX - spec.left) / spec.width, 0, 1); hsv.v = 1 - F.clamp((ev.clientY - spec.top) / spec.height, 0, 1); const dot = sp.querySelector('i'); dot.style.left = hsv.s * 100 + '%'; dot.style.top = (1 - hsv.v) * 100 + '%'; apply(hsv2hex(hsv.h, hsv.s, hsv.v), false); refreshTop(); };
+      const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); apply(cur, true); };
+      sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up); mv(e);
+    });
+    const out = e => { if (popEl && !popEl.contains(e.target) && !(anchor.contains && anchor.contains(e.target))) closePop(); };
+    setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+    popOff = () => { document.removeEventListener('pointerdown', out, true); o.onClose && o.onClose(cur); };
+    const first = popEl.querySelector('.csw.on') || popEl.querySelector('.chex'); first && first.focus({ preventScroll: true });
+    return popEl;
+  };
+  UI.closeColor = closePop;
+
+  /* Every colour field in the app opens the picker instead of the bare system dialog. */
+  document.addEventListener('click', e => {
+    const inp = e.target.closest && e.target.closest('input[type=color]'); if (!inp || inp.dataset.native || inp.disabled) return;
+    e.preventDefault();
+    const lab = inp.getAttribute('aria-label') || (inp.closest('label') && inp.closest('label').textContent.trim().split('\n')[0]) || 'Colour';
+    UI.colorPop(inp, { value: inp.value, title: lab.slice(0, 40), onPick: (h, done) => {
+      inp.value = h; inp.dispatchEvent(new Event('input', { bubbles: true }));
+      if (done) inp.dispatchEvent(new Event('change', { bubbles: true }));
+      const tx = inp.closest('.swatch') && inp.closest('.swatch').querySelector('input[type=text]'); if (tx) tx.value = h;
+    } });
+  }, true);
+})();
+
+</script>
 <script>/* src/ui/palette.js */
 /* Quick jump (⌘K / Ctrl K): go anywhere, open a campaign, start from a template or run an editor tool. */
 (() => {
@@ -10503,7 +10969,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     if (!dlg) {
       dlg = document.createElement('dialog'); dlg.className = 'sheet palette'; dlg.setAttribute('aria-label', 'Quick jump');
       dlg.innerHTML = '<div class="pbox"><span class="pglass" aria-hidden="true">⌕</span><input type="search" placeholder="Jump to a page, campaign, template or tool…" aria-label="Search" autocomplete="off"><kbd>Esc</kbd></div><ul class="plist" role="listbox"></ul>' +
-        '<div class="pfoot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>⌘K</kbd> toggle</span></div>';
+        '<div class="pfoot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>⌘/</kbd> or <kbd>⌘K</kbd> toggle</span></div>';
       document.body.append(dlg);
       input = dlg.querySelector('input'); list = dlg.querySelector('.plist');
       input.addEventListener('input', () => { idx = 0; draw(); });
@@ -10521,7 +10987,9 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
   function close() { if (dlg && dlg.open) dlg.close(); }
   UI.palette = { open, close, get isOpen() { return !!(dlg && dlg.open); } };
   document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopPropagation(); UI.palette.isOpen ? close() : open(); }
+    const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
+    if (mod && e.key === '/') { e.preventDefault(); e.stopPropagation(); UI.palette.isOpen ? close() : open(); return; }
+    if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopPropagation(); if (!UI.palette.isOpen && UI.onLinkKey && UI.onLinkKey()) return; UI.palette.isOpen ? close() : open(); }
   }, true);
   document.addEventListener('click', e => { if (e.target.closest('[data-act="palette"]')) open(); });
 })();
