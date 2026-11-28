@@ -138,7 +138,7 @@ dialog.sheet[open]{animation:pop 220ms var(--ease)}
 .device iframe{display:block;width:100%;border:0;height:1500px}
 
 /* Toast */
-#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1d1b18;color:#f4f0e8;padding:10px 14px;border-radius:10px;display:flex;gap:14px;align-items:center;font-size:13px;box-shadow:var(--shadow-3);transition:opacity 200ms,transform 260ms var(--ease);z-index:100}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1d1b18;color:#f4f0e8;padding:10px 14px;border-radius:10px;display:flex;gap:14px;align-items:center;font-size:13px;box-shadow:var(--shadow-3);transition:opacity 200ms,transform 260ms var(--ease);z-index:100;max-width:min(560px,calc(100vw - 32px))}
 #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast .link{color:#f3b9a7}
 
@@ -694,13 +694,112 @@ dialog.sheet.wide{width:min(980px,calc(100vw - 32px));max-width:none}
 .layerbar.side .lname{flex-basis:100%}
 .layerbar.side .trayl{flex-wrap:wrap;overflow:visible}
 .layerbar.side .lrow.ladd .lbl2{flex-basis:100%}
+.edbar:has(details[open]){z-index:35}
+
+/* ---------- M11 interface polish: hover, press and focus states, grouped toolbar, quick jump ---------- */
+:root{--ring:0 0 0 3px rgba(200,70,43,.2);--t:160ms}
+:focus-visible{outline:2px solid rgba(200,70,43,.75);outline-offset:2px;border-radius:6px}
+.btn{transition:background var(--t),border-color var(--t),box-shadow var(--t),transform var(--t) var(--ease),color var(--t)}
+.btn:not(.ghost):not(:disabled):hover{box-shadow:0 1px 2px rgba(29,27,24,.05),0 6px 14px -8px rgba(29,27,24,.28);transform:translateY(-1px)}
+.btn:not(:disabled):active{transform:translateY(0) scale(.97);box-shadow:none}
+.btn.accent:not(:disabled):hover{box-shadow:0 8px 18px -8px rgba(200,70,43,.7)}
+.btn.primary:not(:disabled):hover{box-shadow:0 8px 18px -8px rgba(29,27,24,.6)}
+.btn.ghost{color:var(--ink-2)}
+.btn.ghost:not(:disabled):hover{color:var(--ink)}
+.seg button{transition:background var(--t),color var(--t),box-shadow var(--t)}
+.seg button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.55);color:var(--ink)}
+kbd{display:inline-block;font:600 10.5px/1 var(--ui);padding:3px 5px;min-width:18px;text-align:center;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;color:var(--ink-2)}
+
+/* Top bar: an accent bar slides under the page you are on */
+.nav a{position:relative;transition:background var(--t),color var(--t)}
+.nav a::after{content:'';position:absolute;left:11px;right:11px;bottom:1px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform 240ms var(--ease)}
+.nav a:hover{color:var(--ink)}
+.nav a:hover::after{transform:scaleX(.35)}
+.nav a[aria-current=page]::after{transform:scaleX(1)}
+.brandchip{cursor:pointer;transition:border-color var(--t),box-shadow var(--t),background var(--t)}
+.brandchip:hover{border-color:var(--line-2);background:#fff;box-shadow:var(--shadow-1)}
+.jump{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 11px;min-width:230px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);cursor:pointer;transition:border-color var(--t),box-shadow var(--t),background var(--t),color var(--t)}
+.jump span{font-size:15px;line-height:1}
+.jump em{flex:1;text-align:left;font-style:normal;font-size:12.5px}
+.jump:hover{border-color:var(--line-2);background:#fff;color:var(--ink-2);box-shadow:var(--shadow-1)}
+body:has(.edbar) .top .savestate{display:none}
+@media (max-width:1100px){.jump{min-width:0}.jump em{display:none}}
+@media (max-width:820px){.jump kbd{display:none}}
+
+/* Editor bar: tools in labelled clusters */
+.edbar{background:rgba(242,239,233,.9);backdrop-filter:saturate(1.3) blur(10px);-webkit-backdrop-filter:saturate(1.3) blur(10px)}
+.tgroup{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(251,250,247,.7)}
+.tgroup .btn:not(.scorechip){background:transparent;border-color:transparent}
+.tgroup .btn:not(.scorechip):not(:disabled):hover{background:#fff;border-color:var(--line);box-shadow:var(--shadow-1);transform:none}
+.tgroup .seg{background:transparent;padding:0}
+.edbar details>summary{list-style:none}
+.edbar details>summary::-webkit-details-marker{display:none}
+.edbar details>summary::after{content:'▾';font-size:10px;margin-left:2px;opacity:.6;transition:transform var(--t)}
+.edbar details[open]>summary::after{transform:rotate(180deg)}
+.edbar details .note{animation:pop 180ms var(--ease);padding:6px;border-radius:12px;border:1px solid var(--line)}
+.edbar details .note .btn{justify-content:flex-start;width:100%}
+
+/* Panels: section list, inspector tabs */
+.sec{transition:transform 220ms var(--ease),box-shadow 200ms,background var(--t),border-color var(--t)}
+.sec:hover{background:var(--surface-2);border-color:var(--line)}
+.sec[aria-selected=true]{box-shadow:inset 3px 0 0 var(--accent)}
+.sec .thumb{transition:transform var(--t) var(--ease)}
+.sec:hover .thumb{transform:scale(1.06)}
+.sec .ops .btn:hover{color:var(--accent)}
+.sections .layers .layer{transition:background var(--t),padding-left var(--t)}
+.sections .layers .layer:hover{padding-left:12px}
+.panel.right .ph{gap:8px}
+.panel.right .ph h2{display:none}
+.panel.right .ph .seg{flex:1;display:flex;overflow-x:auto;scrollbar-width:none}
+.panel.right .ph .seg::-webkit-scrollbar{display:none}
+.panel.right .ph .seg button{flex:1 0 auto;padding:0 9px}
+.panel{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.insp [data-act="del"],.insp button[data-act="delete"]{color:var(--err)}
+.insp input,.insp textarea,.insp select{transition:border-color var(--t),box-shadow var(--t)}
+.insp input:hover,.insp textarea:hover,.insp select:hover{border-color:var(--line-2)}
+.insp input:focus,.insp textarea:focus,.insp select:focus{border-color:var(--accent);box-shadow:var(--ring);outline:0}
+.group>summary{transition:color var(--t)}
+.group>summary:hover{color:var(--ink)}
+.canvaswrap{background-image:radial-gradient(rgba(29,27,24,.07) 1px,transparent 1.2px);background-size:18px 18px}
+
+/* Cards and tiles */
+.qa{transition:transform 220ms var(--ease),box-shadow 220ms,border-color var(--t)}
+.qa:hover{border-color:var(--line-2)}
+.qa .qi{transition:transform 260ms var(--ease),background var(--t),color var(--t)}
+.qa:hover .qi{transform:scale(1.08) rotate(-4deg);background:var(--accent);color:#fff}
+.action{transition:transform 220ms var(--ease),box-shadow 220ms,border-color var(--t)}
+
+/* Quick jump palette */
+dialog.palette{width:min(620px,calc(100vw - 32px));margin-top:12vh;overflow:hidden}
+dialog.palette::backdrop{background:rgba(29,27,24,.32);backdrop-filter:blur(4px)}
+.palette .pbox{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.palette .pglass{font-size:18px;color:var(--muted)}
+.palette input{flex:1;border:0;background:transparent;font-size:16px;outline:0;min-width:0}
+.palette input::-webkit-search-cancel-button{display:none}
+.palette .plist{list-style:none;margin:0;padding:6px;max-height:min(52vh,440px);overflow:auto}
+.palette .pgroup{font:600 10.5px/1 var(--ui);letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);padding:12px 10px 6px}
+.palette .pitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.palette .pitem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.palette .pitem small{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.palette .pitem.on{background:var(--accent-soft)}
+.palette .pitem.on span{color:var(--ink);font-weight:600}
+.palette .pempty{padding:22px;text-align:center;color:var(--muted)}
+.palette .pfoot{display:flex;gap:16px;padding:9px 14px;border-top:1px solid var(--line);background:var(--surface-2);font-size:11.5px;color:var(--muted)}
+.palette .pfoot kbd{margin-right:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:1ms!important;animation-duration:1ms!important}}
+.secops{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.secops .danger{margin-left:auto;color:var(--err)}
+.secops .danger:hover{background:#fbe9e4;border-color:#efc2b6;color:var(--err)}
+.btn.freebig{width:100%;height:auto;min-height:48px;padding:9px 14px;margin-bottom:14px;flex-direction:column;align-items:flex-start;gap:1px;border-radius:11px}
+.btn.freebig b{font-size:13px;font-weight:600}
+.btn.freebig small{font-size:11.5px;opacity:.82;font-weight:400}
 
 </style>
 </head>
 <body>
 <div id="app"><p style="padding:40px;font:15px system-ui">Loading Folio…</p></div>
 <noscript><p style="padding:40px;font:15px system-ui">Folio needs JavaScript. Open this file in Chrome, Safari, Edge or Firefox.</p></noscript>
-<!-- Folio 2026-11-27 single-file build -->
+<!-- Folio 2026-11-28 single-file build -->
 <script>/* src/legacy/classic-templates.js */
 window.templates = [
   {
@@ -2637,8 +2736,11 @@ window.Folio.caretAt = (doc, at, el) => {
         const l = document.createElement('link'); l.rel = 'stylesheet';
         l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(family).replace(/%20/g, '+') + ':ital,wght@0,400;0,600;0,700;1,400&display=swap';
         document.head.append(l);
+        /* Single-weight families (Gloock, Archivo Black…) reject a weight list, so also ask for the plain family. */
+        const l2 = document.createElement('link'); l2.rel = 'stylesheet'; l2.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(family).replace(/%20/g, '+') + '&display=swap'; document.head.append(l2);
       }
-      try { await Promise.race([document.fonts.load((italic ? 'italic ' : '') + weight + ' 40px "' + family + '"'), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* fallback */ }
+      if (/^(Georgia|Arial|Helvetica|Verdana|Times|Trebuchet|Courier|Tahoma)/i.test(family)) return true;
+      try { const faces = await Promise.race([document.fonts.load((italic ? 'italic ' : '') + weight + ' 40px "' + family + '"'), new Promise(r => setTimeout(() => r(null), 2500))]); return !!(faces && faces.length); } catch (e) { return false; }
     }
   };
 })();
@@ -2963,10 +3065,12 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
       o.italic = !!l.italic; o.upper = !!l.upper;
       o.align = ['left', 'center', 'right'].includes(l.align) ? l.align : 'center';
       o.ls = num(l.ls, 0, -10, 60); o.lh = num(l.lh, 1.1, .7, 2.5);
-      o.size = num(l.size, .07, .01, .4); o.w = num(l.w, .8, .1, 1.2);
+      o.size = num(l.size, .07, .01, .4); o.w = num(l.w, .8, .01, 1.2);
       o.color = F.hex(l.color, '#ffffff');
       o.shadow.on = !!(l.shadow && l.shadow.on); o.contact.on = false;
     }
+    if (o.kind === 'rect') { o.size = num(l.size, .6, .0005, 3); o.w = num(l.w, 1, .001, 3); }
+    if (o.kind === 'rect' || o.kind === 'circle') { if (l.crisp) o.crisp = true; if (l.noFill) o.noFill = true; const lw = num(l.lineW, 0, 0, 60); if (lw) { o.lineW = lw; o.lineC = F.hex(l.lineC, '#000000'); } }
     if (F.fx) { const adj = F.fx.cleanAdj(l.adj); if (adj && o.kind !== 'text') o.adj = adj; }
     if (l.tint && F.hex(l.tint.color, '')) o.tint = { color: F.hex(l.tint.color, '#ffffff'), amount: num(l.tint.amount, 0, 0, 1) };
     if (l.crop && typeof l.crop === 'object') { const cx = num(l.crop.x, 0, 0, .95), cy = num(l.crop.y, 0, 0, .95); o.crop = { x: cx, y: cy, w: num(l.crop.w, 1, .05, 1 - cx), h: num(l.crop.h, 1, .05, 1 - cy) }; }
@@ -3074,7 +3178,7 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
 
   /* Text layers: wrap to the layer width; size is the font size as a share of the canvas width. */
   let measurer = null;
-  const fontOf = (l, px) => (l.italic ? 'italic ' : '') + l.weight + ' ' + Math.round(px) + 'px "' + l.font + '", ' + (/(serif|Gloock|Garamond|Bodoni|Playfair|Instrument|Cormorant|Spectral|Baskerv)/i.test(l.font) ? 'Georgia, serif' : 'Arial, sans-serif');
+  const fontOf = (l, px) => (l.italic ? 'italic ' : '') + l.weight + ' ' + Math.round(px) + 'px ' + (F.fontStacks && F.fontStacks[l.font] ? F.fontStacks[l.font] : '"' + l.font + '", ' + (/(serif|Gloock|Garamond|Bodoni|Playfair|Instrument|Cormorant|Spectral|Baskerv|Georgia|Times|Didot|Palatino)/i.test(l.font) && !/sans/i.test(l.font) ? 'Georgia, serif' : 'Arial, sans-serif'));
   A.textLayout = (r, l) => {
     measurer = measurer || document.createElement('canvas').getContext('2d');
     const px = l.size * r.w, sp = l.ls / 100 * px, maxW = l.w * r.w;
@@ -3205,12 +3309,13 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
     ctx.save();
     ctx.globalAlpha = l.opacity;
     if (l.kind === 'circle') {
-      ctx.fillStyle = l.color; ctx.beginPath(); ctx.arc(b.cx, b.cy, b.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return {};
+      ctx.fillStyle = l.color; ctx.beginPath(); ctx.arc(b.cx, b.cy, Math.max(.5, b.w / 2 - (l.lineW || 0) / 2), 0, Math.PI * 2); if (!l.noFill) ctx.fill(); if (l.lineW) { ctx.lineWidth = l.lineW; ctx.strokeStyle = l.lineC; ctx.stroke(); } ctx.restore(); return {};
     }
     if (l.kind === 'text') { paintText(ctx, r, l, b); ctx.restore(); return {}; }
     if (l.kind === 'rect') {
-      ctx.translate(b.cx, b.cy); ctx.rotate(l.rot * Math.PI / 180); if (l.radius === 0 && l.opacity < .5 && 'filter' in ctx) ctx.filter = 'blur(' + Math.round(r.w / 60 * k) + 'px)';
-      ctx.fillStyle = l.color; ctx.beginPath(); roundRect(ctx, -b.w / 2, -b.h / 2, b.w, b.h, l.radius); ctx.fill(); ctx.restore(); return {};
+      ctx.translate(b.cx, b.cy); ctx.rotate(l.rot * Math.PI / 180); if (!l.crisp && l.radius === 0 && l.opacity < .5 && 'filter' in ctx) ctx.filter = 'blur(' + Math.round(r.w / 60 * k) + 'px)';
+      const lw = l.lineW || 0;
+      ctx.fillStyle = l.color; ctx.beginPath(); roundRect(ctx, -b.w / 2 + lw / 2, -b.h / 2 + lw / 2, b.w - lw, b.h - lw, Math.max(0, Math.min(l.radius, b.w / 2, b.h / 2) - lw / 2)); if (!l.noFill) ctx.fill(); if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = l.lineC; ctx.stroke(); } ctx.restore(); return {};
     }
     if (l.blend !== 'normal') ctx.globalCompositeOperation = l.blend;
     if (l.kind === 'photo') {
@@ -3263,7 +3368,8 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
     const k = o.scale || 1;
     const geo = await A.geometry(r, o.mobile);
     // Preload so the frame is drawn in one go (no flicker while sliders move).
-    await Promise.all(r.layers.map(l => (l.kind === 'cutout' || l.kind === 'photo') ? getImage(l.src) : l.kind === 'text' && F.fx ? F.fx.fonts.ready(l.font, l.weight, l.italic) : null));
+    const pre = await Promise.all(r.layers.map(l => (l.kind === 'cutout' || l.kind === 'photo') ? getImage(l.src) : l.kind === 'text' && F.fx ? F.fx.fonts.ready(l.font, l.weight, l.italic) : null));
+    const fontsPending = r.layers.some((l, i) => l.kind === 'text' && pre[i] === false);
     if (canvas.width !== Math.round(r.w * k)) canvas.width = Math.round(r.w * k);
     if (canvas.height !== Math.round(r.h * k)) canvas.height = Math.round(r.h * k);
     const ctx = canvas.getContext('2d');
@@ -3276,7 +3382,7 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
     for (const l of r.layers) { const res = await paintLayer(ctx, r, l, { mobile: o.mobile, geo, k }); if (res.missing) warnings.push('An image layer could not be loaded (hosted images need CORS). Upload the file instead.'); }
     paintLight(ctx, r);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    return { warnings, recipe: r };
+    return { warnings, recipe: r, fontsPending };
   };
 
   const cache = new Map();
@@ -3287,7 +3393,9 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
     if (cache.has(key)) return cache.get(key);
     const p = (async () => {
       const c = document.createElement('canvas');
-      await A.draw(c, r, { mobile: o.mobile });
+      const d = await A.draw(c, r, { mobile: o.mobile });
+      /* A web font was still loading: don't keep this copy, and repaint the email once fonts arrive. */
+      if (d && d.fontsPending) { setTimeout(() => cache.delete(key), 0); if (!A._fontWait) A._fontWait = document.fonts.ready.then(() => new Promise(res => setTimeout(res, 400))).then(() => { A._fontWait = null; const u = F.ui && F.ui.current; if (u && u.paint && document.querySelector('#frame')) u.paint(); }); }
       const png = r.bg.mode === 'none';
       return { src: c.toDataURL(png ? 'image/png' : 'image/jpeg', .86), w: r.w, h: r.h, key };
     })();
@@ -6154,7 +6262,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     return '<header class="top"><a class="wordmark" href="#/" aria-label="Folio home">Folio<i></i><small>Mail Studio</small></a>' +
       '<nav class="nav" aria-label="Main">' +
       ['home:Home', 'templates:Templates', 'assets:Assets', 'reference:Reference'].map(x => { const [k, l] = x.split(':'); return '<a href="#/' + (k === 'home' ? '' : k) + '"' + (route.name === k ? ' aria-current="page"' : '') + '>' + l + '</a>'; }).join('') +
-      '</nav><span class="spacer"></span><span class="savestate ' + saveClass() + '" id="savestate" role="status" aria-live="polite">' + saveLabel() + '</span>' +
+      '</nav><span class="spacer"></span><button class="jump" data-act="palette" title="Quick jump (⌘K)" aria-label="Quick jump"><span aria-hidden="true">⌕</span><em>Search or jump to…</em><kbd>⌘K</kbd></button><span class="savestate ' + saveClass() + '" id="savestate" role="status" aria-live="polite">' + saveLabel() + '</span>' +
       '<div class="clientsw"><button class="brandchip" id="clientbtn" aria-haspopup="menu" aria-expanded="false" title="Switch client"><b>' + esc(F.clients.initials(cl)) + '</b><span>' + esc(cl.name) + '</span><i aria-hidden="true">▾</i></button>' +
       '<div class="menu" id="clientmenu" role="menu" hidden><p class="eyebrow" style="padding:6px 10px 4px">Clients</p>' +
       F.clients.list.map(x => '<button role="menuitemradio" aria-checked="' + (x.id === cl.id) + '" data-client="' + esc(x.id) + '"><b class="av">' + esc(F.clients.initials(x)) + '</b><span>' + esc(x.name) + '<small>' + F.clients.drafts(x.id).length + ' campaign' + (F.clients.drafts(x.id).length === 1 ? '' : 's') + '</small></span>' + (x.id === cl.id ? '<i aria-hidden="true">✓</i>' : '') + '</button>').join('') +
@@ -6666,15 +6774,14 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       '<input class="name" id="cname" aria-label="Campaign name" value="' + esc(c.name) + '">' +
       '<span class="savestate" id="edsave">' + F.ago(c.updatedAt) + '</span>' +
       '<span style="flex:1"></span>' +
-      '<button class="btn sm icon" data-act="undo" title="Undo (⌘Z)" aria-label="Undo">↶</button><button class="btn sm icon" data-act="redo" title="Redo (⇧⌘Z)" aria-label="Redo">↷</button>' +
-      '<div class="seg" role="group" aria-label="Preview device"><button data-dev="desktop" aria-pressed="' + (device === 'desktop') + '">Desktop</button><button data-dev="mobile" aria-pressed="' + (device === 'mobile') + '">Mobile</button></div>' +
-      '<button class="btn sm scorechip" data-act="score" title="Design review" aria-label="Design review"><span id="scoreval">··</span><small>/100</small></button>' +
+      '<div class="tgroup" role="group" aria-label="History"><button class="btn sm icon" data-act="undo" title="Undo (⌘Z)" aria-label="Undo">↶</button><button class="btn sm icon" data-act="redo" title="Redo (⇧⌘Z)" aria-label="Redo">↷</button></div>' +
+      '<div class="tgroup"><div class="seg" role="group" aria-label="Preview device"><button data-dev="desktop" aria-pressed="' + (device === 'desktop') + '">Desktop</button><button data-dev="mobile" aria-pressed="' + (device === 'mobile') + '">Mobile</button></div><button class="btn sm ghost" data-act="preview" title="Preview (P)">Preview</button></div>' +
+      '<div class="tgroup" role="group" aria-label="Checks"><button class="btn sm scorechip" data-act="score" title="Design review" aria-label="Design review"><span id="scoreval">··</span><small>/100</small></button>' +
       '<button class="btn sm" data-act="review" title="Review the whole email (R)">Review email</button><button class="btn sm" data-act="inbox" title="Inbox check: Gmail, Outlook, Apple Mail, dark mode and images off">Inbox check</button>' +
-      '<button class="btn sm" data-act="comments" title="Comments and approval (C)">Comments<span class="cmtn" id="cmtn"></span></button>' +
+      '<button class="btn sm" data-act="comments" title="Comments and approval (C)">Comments<span class="cmtn" id="cmtn"></span></button></div>' +
       '<details class="hide-n" style="position:relative"><summary class="btn sm">More tools</summary><div class="note" style="position:absolute;right:0;top:36px;z-index:20;display:grid;gap:4px;width:230px;background:#fff;box-shadow:var(--shadow-2)">' +
-      '<button class="btn sm ghost" data-act="cloud">Folio Cloud: sync &amp; team…</button><button class="btn sm ghost" data-act="versions">Versions…</button><button class="btn sm ghost" data-act="findreplace">Find and replace… <small>⇧⌘F</small></button><button class="btn sm ghost" data-act="reviewfile">Download review file</button><button class="btn sm ghost" data-act="claudecopy">Write copy with Claude</button><button class="btn sm ghost" data-act="tool:draft">Draft copy (Folio 1)</button><button class="btn sm ghost" data-act="tool:image">Image &amp; GIF studio (Folio 1)</button><button class="btn sm ghost" data-act="tool:catalog">Product catalogue</button><button class="btn sm ghost" data-act="tool:slice">Split artwork (seam)</button><button class="btn sm ghost" data-act="wire">Wireframe view</button><button class="btn sm ghost" data-act="dup">Duplicate campaign</button><button class="btn sm ghost" data-act="copyclient">Copy to another client…</button><button class="btn sm ghost" data-act="saveTemplate">Save as template</button><button class="btn sm ghost" data-act="backup">Download backup</button></div></details>' +
+      '<button class="btn sm ghost" data-act="cloud">Folio Cloud: sync &amp; team…</button><button class="btn sm ghost" data-act="freeall">✥ Free-arrange the whole email…</button><button class="btn sm ghost" data-act="versions">Versions…</button><button class="btn sm ghost" data-act="findreplace">Find and replace… <small>⇧⌘F</small></button><button class="btn sm ghost" data-act="reviewfile">Download review file</button><button class="btn sm ghost" data-act="claudecopy">Write copy with Claude</button><button class="btn sm ghost" data-act="tool:draft">Draft copy (Folio 1)</button><button class="btn sm ghost" data-act="tool:image">Image &amp; GIF studio (Folio 1)</button><button class="btn sm ghost" data-act="tool:catalog">Product catalogue</button><button class="btn sm ghost" data-act="tool:slice">Split artwork (seam)</button><button class="btn sm ghost" data-act="wire">Wireframe view</button><button class="btn sm ghost" data-act="dup">Duplicate campaign</button><button class="btn sm ghost" data-act="copyclient">Copy to another client…</button><button class="btn sm ghost" data-act="saveTemplate">Save as template</button><button class="btn sm ghost" data-act="backup">Download backup</button></div></details>' +
       '<button class="btn sm drawer-toggle r" data-act="toggleRight">Inspector</button>' +
-      '<button class="btn sm" data-act="preview">Preview</button>' +
       '<button class="btn accent sm" data-act="export">Export for Klaviyo</button></div>' +
       '<div class="editor" id="ed"><aside class="panel left" aria-label="Sections"><div class="ph"><h2>Sections</h2><span class="hint">Drag or ⌥↑↓</span></div><ol class="sections" id="seclist"></ol>' +
       '<div style="padding:0 8px"><button class="btn sm addsec" data-act="add" aria-keyshortcuts="A">＋ Add a section or element</button><p class="hint" style="padding:0 8px 12px">Or use the ＋ between sections on the canvas. Drop a photo onto any image to replace it.</p></div></aside>' +
@@ -6741,7 +6848,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         const el = e.target.closest('h1[data-sel],h2[data-sel],p[data-sel],a[data-sel],div[data-sel="mast"],div[data-sel="tagline"]');
         if (el && !el.isContentEditable) inlineEdit(el);
       });
-      doc.addEventListener('keydown', e => keys(e));
+      doc.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); UI.palette && UI.palette.open(); return; } keys(e); });
       UI.fit(frame); setTimeout(() => { UI.fit(frame); drawInserts(); placeCtx(); }, 400);
       doc.fonts && doc.fonts.ready.then(() => { UI.fit(frame); drawInserts(); placeCtx(); });
       wireDrop(doc);
@@ -7007,6 +7114,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const r = F.art.sanitize(owner.art) || { layers: [] }, h = path.split('.')[0], ed = r.layers.some(l => l.editorial && !l.hidden), mob = F.art.hasMobile(r);
       if (owner.canvas) return '<p class="note" style="margin-bottom:10px">Free canvas, ' + r.layers.length + ' layer' + (r.layers.length === 1 ? '' : 's') + '. Place text, images, props and shapes anywhere, overlap and layer them. It is sent as one sharp image, so it looks the same in every inbox.</p>' +
         '<button class="btn accent sm" data-act="arrange" data-path="' + esc(h) + '" style="width:100%;justify-content:center;margin-bottom:8px">Edit canvas</button>' +
+        (owner.kept ? '<button class="btn sm ghost" data-act="unfree" data-path="' + esc(h) + '" style="width:100%;justify-content:center;margin-bottom:12px">↺ Back to the live ' + (owner.kept.kind === 'hero' ? 'hero' : 'section') + '</button>' : '') +
         fld('url', 'Link for the whole canvas', owner.url, 'url', 'placeholder="https://"') +
         fld('alt', 'Image description (alt text)', owner.alt, 'text', 'placeholder="Filled in from your canvas text"') +
         '<p class="hint" style="margin:-4px 0 12px">Shown when images are off and read by screen readers. It updates from your canvas text until you change it.</p>';
@@ -7095,7 +7203,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         '<details class="group" open><summary>Masthead</summary>' + fld('masthead', 'Masthead', c.masthead || c.brand) + fld('tagline', 'Tagline under masthead', c.tagline) + '</details>' +
         '<details class="group" open><summary>Hero</summary><p class="hint" style="margin-bottom:10px">Your headline, image and button now live in an editable row, so every part can move or change.</p><div class="row" style="gap:6px"><button class="btn sm" data-selpath="b0">Edit the hero row</button><button class="btn sm ghost" data-act="heroreattach">Restore the family hero</button></div></details>' + designGroup('masthead', false);
       const art = c.heroMode === 'art';
-      return '<h3>Hero</h3><p class="crumb">' + esc(F.families[fam].name) + ' · masthead, headline and lead image</p>' + elementPicker(-1) + (sel !== 'hero' && /^(hero\.|hero2\.|mast$|tagline$)/.test(sel) ? designGroup(sel, true) : '') +
+      return '<h3>Hero</h3><p class="crumb">' + esc(F.families[fam].name) + ' · masthead, headline and lead image</p><button class="btn accent freebig" data-act="freearr" data-target="hero" title="Turn the hero into a free canvas: drag, layer and restyle every piece"><b>✥ Free-arrange the hero</b><small>Drag, layer and restyle every piece</small></button>' + elementPicker(-1) + (sel !== 'hero' && /^(hero\.|hero2\.|mast$|tagline$)/.test(sel) ? designGroup(sel, true) : '') +
         '<details class="group" open><summary>Copy</summary>' + fld('masthead', 'Masthead', c.masthead || c.brand) + fld('tagline', 'Tagline under masthead', c.tagline) + fld('kicker', 'Eyebrow', c.kicker, 'text', isGen(c, 'kicker')) +
         fld('title', 'Headline', c.title, 'textarea', 'rows="3"' + isGen(c, 'title')) + '<p class="hint" style="margin:-6px 0 12px">Wrap words in *asterisks* for the accent treatment. Line breaks are kept.</p>' +
         (['clinic', 'journal'].includes(fam) ? fld('sub', 'Subtitle', c.sub) : '') + fld('body', 'Intro', c.body, 'textarea', isGen(c, 'body')) + '</details>' +
@@ -7111,8 +7219,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     function blockPanel(i) {
       const b = c.blocks[i]; if (!b) return '';
       const t = b.type || 'story';
-      let html = '<h3>' + esc(TYPES[t] || 'Section') + '</h3><p class="crumb">Section ' + (i + 1) + ' of ' + c.blocks.length + (b.savedFrom ? ' · from your library' : '') + '</p><div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="mv" data-d="-1" aria-label="Move up">↑</button><button class="btn sm" data-act="mv" data-d="1" aria-label="Move down">↓</button><button class="btn sm" data-act="dupb">Duplicate</button><button class="btn sm" data-act="addbelow">＋ Below</button><button class="btn sm ghost" data-act="delb">Delete</button></div>' +
-        '<div class="row" style="margin-bottom:14px"><button class="btn sm" data-act="savesec">☆ Save section to library</button></div>' +
+      let html = '<h3>' + esc(TYPES[t] || 'Section') + '</h3><p class="crumb">Section ' + (i + 1) + ' of ' + c.blocks.length + (b.savedFrom ? ' · from your library' : '') + '</p><div class="secops" role="toolbar" aria-label="Section tools"><span class="tgroup"><button class="btn sm icon" data-act="mv" data-d="-1" aria-label="Move up" title="Move up (⌥↑)">↑</button><button class="btn sm icon" data-act="mv" data-d="1" aria-label="Move down" title="Move down (⌥↓)">↓</button></span><span class="tgroup"><button class="btn sm" data-act="dupb" title="Duplicate this section">Duplicate</button><button class="btn sm" data-act="addbelow" title="Add a section below">＋ Below</button><button class="btn sm" data-act="savesec" title="Save this section to your library">☆ Save</button></span><button class="btn sm icon danger" data-act="delb" aria-label="Delete section" title="Delete section">✕</button></div>' +
+        (b.canvas || UI.freeArrange.KEEP_LIVE.includes(t) ? '' : '<button class="btn accent freebig" data-act="freearr" data-target="b' + i + '" title="Turn this section into a free canvas: drag, layer and restyle every piece"><b>✥ Free-arrange this section</b><small>Drag, layer and restyle every piece</small></button>') +
         (t === 'row' ? '' : elementPicker(i)) + (sel !== 'b' + i && sel.startsWith('b' + i + '.') ? designGroup(sel, true) : '') +
         (F.rows && F.rows.CONVERTIBLE.includes(t) && !(b.art && b.staged) ? '<div class="note" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Need a different arrangement? Convert to columns to move, add or remove any element.</span><button class="btn sm" data-act="torow">Convert to columns</button></div>' : '');
       const img = (lbl = 'Image') => '<details class="group" open><summary>' + lbl + '</summary>' + imagePicker(b, 'image', 'alt', 'Section', 'crop', 'b' + i + '.image') + '</details>';
@@ -7314,6 +7422,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (a === 'relop') { rowOp(b.dataset.op, b.dataset.path); return; }
       if (a === 'variantb') { const d2 = S.duplicate(c.id); if (!d2) return; d2.name = (c.name || 'Email') + ' · Variant B'; d2.variantOf = c.id; delete d2.comments; delete d2.approval; S.touch(d2); F.toast('Variant B created. Change what you want to test; the original stays as variant A.'); UI.go('#/edit/' + encodeURIComponent(d2.id)); return; }
       if (a === 'openvariant') { UI.go('#/edit/' + encodeURIComponent(c.variantOf)); return; }
+      if (a === 'freearr') return freeArrange(b.dataset.target || head());
+      if (a === 'unfree') return unFree(b.dataset.path);
       if (a === 'herodetach') { const r = F.rows.fromHero(c); if (!r) return F.toast('Layered hero artwork cannot be detached yet. Switch the lead image to Photo first.'); snapshot(); c.blocks.unshift(r); c.heroOff = '1'; sel = 'b0'; commit({ insp: true }); highlight(true); F.toast('Hero detached into columns. Restore it any time from the masthead.', { action: 'Undo', onAction: doUndo }); return; }
       if (a === 'heroreattach') { snapshot(); delete c.heroOff; sel = 'hero'; commit({ insp: true }); F.toast('Family hero restored. The detached row is still section 1; delete it if you no longer need it.', { action: 'Undo', onAction: doUndo }); return; }
       if (a === 'torow') { const r = F.rows.fromBlock(owner); if (!r) return; snapshot(); c.blocks[idx] = r; sel = 'b' + idx; commit({ insp: true }); F.toast('Converted to columns. Every element can now be moved, added or removed.', { action: 'Undo', onAction: doUndo }); return; }
@@ -7403,6 +7513,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (a === 'comments') UI.commentsSheet(api);
       else if (a === 'inbox') UI.inboxSheet(api);
       else if (a === 'versions') { b.closest('details').open = false; UI.versionsSheet(api); }
+      else if (a === 'freeall') { b.closest('details').open = false; freeArrangeAll(); }
       else if (a === 'findreplace') { b.closest('details').open = false; UI.findReplace(api); }
       else if (a === 'reviewfile') { b.closest('details').open = false; UI.reviewFile(c); }
       else if (a === 'cloud') { b.closest('details').open = false; UI.cloudSheet(); }
@@ -7436,6 +7547,51 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       F.toast((o.label || TYPES[b.type] || 'Section') + ' added.', { action: 'Undo', onAction: doUndo });
       setTimeout(() => { highlight(true); focusGroup('details.group'); }, 120);
       return at;
+    }
+    /* Free-arrange: swap a live section (or the hero) for a canvas that looks the same, every piece its own layer. */
+    async function ensureDesktop() { if (device !== 'desktop') { setDevice('desktop'); await paint(); await new Promise(r => setTimeout(r, 450)); } }
+    async function freeArrange(target) {
+      if (!target || (target !== 'hero' && !/^b\d+$/.test(target))) return;
+      UI.stage && UI.stage.close();
+      await ensureDesktop();
+      F.toast('Measuring every piece of the ' + (target === 'hero' ? 'hero' : 'section') + '…');
+      const res = await UI.freeArrange.build(frame.contentDocument, c, target).catch(e => { console.error(e); return null; });
+      if (!res) return F.toast('That section could not be measured. Try again once the preview has loaded.');
+      snapshot();
+      let at;
+      if (target === 'hero') { c.blocks.unshift(res.block); c.heroOff = '1'; at = 0; }
+      else { const cv = res.covers || [+target.slice(1)]; at = cv[0]; c.blocks.splice(at, cv.length, res.block); }
+      res.block.alt = res.block.autoAlt = F.canvas.altOf(res.block.art);
+      sel = 'b' + at; commit({ insp: true });
+      setTimeout(() => { select('b' + at + '.image', { from: 'canvas' }); if (UI.stage && !UI.stage.active) UI.stage.open(api, 'b' + at); }, 120);
+      F.toast('Now a free canvas: drag, resize, layer or retype anything.' + (res.dropped ? ' ' + res.dropped + ' tiny pieces were left out.' : '') + ' “Back to the live section” is in the panel.', { action: 'Undo', onAction: doUndo });
+    }
+    async function freeArrangeAll() {
+      const todo = ['hero'].filter(() => !(c.heroOff && c.heroOff !== '0')).concat(c.blocks.map((b, i) => (!b.canvas && !UI.freeArrange.KEEP_LIVE.includes(b.type)) ? 'b' + i : null).filter(Boolean));
+      if (!todo.length) return F.toast('Every section is already a free canvas. Buttons and the sign-off stay live so their links work.');
+      if (!confirmFree(todo.length)) return;
+      UI.stage && UI.stage.close();
+      await ensureDesktop();
+      F.toast('Measuring ' + todo.length + ' sections…');
+      const doc = frame.contentDocument, built = {};
+      const gone = new Set();
+      for (const t of todo) { if (gone.has(t)) continue; const r = await UI.freeArrange.build(doc, c, t).catch(() => null); if (!r) continue; const cv = r.covers || []; if (cv.length) { built['b' + cv[0]] = r.block; cv.slice(1).forEach(k => gone.add('b' + k)); } else built[t] = r.block; }
+      snapshot();
+      c.blocks = c.blocks.map((b, i) => gone.has('b' + i) ? null : (built['b' + i] || b)).filter(Boolean);
+      if (built.hero) { c.blocks.unshift(built.hero); c.heroOff = '1'; }
+      c.blocks.forEach(b => { if (b.canvas && !b.alt) b.alt = b.autoAlt = F.canvas.altOf(b.art); });
+      sel = 'b0'; commit({ insp: true });
+      F.toast(Object.keys(built).length + ' parts of the email are now free canvases. Click any of them to arrange it. Buttons and the sign-off stay live.', { action: 'Undo', onAction: doUndo });
+    }
+    function confirmFree(n) { return window.__folioNoConfirm || true; }
+    function unFree(h) {
+      const i = +String(h).slice(1), b = c.blocks[i]; if (!b || !b.kept) return;
+      UI.stage && UI.stage.close(); snapshot();
+      if (b.kept.kind === 'hero') { c.blocks.splice(i, 1); delete c.heroOff; sel = 'hero'; }
+      else if (b.kept.kind === 'blocks') { c.blocks.splice(i, 1, ...F.clone(b.kept.blocks)); sel = 'b' + i; }
+      else { c.blocks[i] = F.clone(b.kept.block); sel = 'b' + i; }
+      commit({ insp: true });
+      F.toast('The live ' + (b.kept.kind === 'hero' ? 'hero' : 'section') + ' is back. Your canvas changes were set aside.', { action: 'Undo', onAction: doUndo });
     }
     /* Turn a photo section into a composition with the photo as its base layer. */
     function stageBlock(blk) {
@@ -7542,7 +7698,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (f === 'column') html = '<button data-ctx="rowel">＋ Element</button><button data-ctx="type">Column design</button>';
       else if (f === 'spacer' || f === 'divider') html = '<button data-ctx="rowel">Settings</button><button data-ctx="eldel" aria-label="Delete element">✕</button>';
       else if (f) html = '<button data-ctx="edit">Edit text</button><button data-ctx="type">Design</button>' + (rowElOf(sel) ? '<button data-ctx="eldel" aria-label="Delete element">✕</button>' : '');
-      else html = (blk ? '<button data-ctx="add">＋ Add below</button><button data-ctx="dup">Duplicate</button><button data-ctx="save">☆ Save</button><button data-ctx="del" aria-label="Delete section">✕</button>' : '<button data-ctx="replace">Replace image</button><button data-ctx="type">Typography</button>');
+      else html = (blk && !blk.canvas && !UI.freeArrange.KEEP_LIVE.includes(blk.type) ? '<button data-ctx="free">✥ Free-arrange</button>' : !blk && parts[0] === 'hero' && !(c.heroOff && c.heroOff !== '0') ? '<button data-ctx="free">✥ Free-arrange</button>' : '') + (blk ? '<button data-ctx="add">＋ Add below</button><button data-ctx="dup">Duplicate</button><button data-ctx="save">☆ Save</button><button data-ctx="del" aria-label="Delete section">✕</button>' : '<button data-ctx="replace">Replace image</button><button data-ctx="type">Typography</button>');
       bar.innerHTML = html; bar.hidden = false;
       const r = el.getBoundingClientRect();
       /* Whole sections get the bar at their right edge, so it does not sit on the centred masthead or headline above. */
@@ -7562,6 +7718,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (a === 'edit') { const el = frame.contentDocument.querySelector('[data-sel="' + sel + '"]'); el && inlineEdit(el); }
       else if (a === 'type' || a === 'style') { const g = $('#insp').querySelector('details.design[data-ovpath="' + sel + '"]') ? 'details.design[data-ovpath="' + sel + '"] summary' : 'details.design summary'; if ($('#insp').querySelector(g)) { focusGroup(g); if (window.innerWidth <= 820) ed.classList.add('showright'); } else { sel = 'style'; drawInspector(); } }
       else if (a === 'add') UI.addPanel(api, { at: +h.slice(1) + 1, anchor: b });
+      else if (a === 'free') freeArrange(h === 'hero' || h === 'hero2' ? 'hero' : h);
       else if (a === 'rowel') focusGroup('[data-rowel="' + rowElOf(sel) + '"]');
       else if (a === 'eldel') rowOp('del', sel);
       else if (a === 'dup') { const i = +h.slice(1); c.blocks.splice(i + 1, 0, F.clone(c.blocks[i])); sel = 'b' + (i + 1); commit({ insp: true }); }
@@ -7615,7 +7772,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     const api = {
       get draft() { return c; }, insertBlock, select: p => select(p, { from: 'review' }), frame: () => frame, boundaries, cw: () => cw, dev: () => dev,
       highlight, device: () => device, setDevice: d => setDevice(d), paint, commit: o => commit(o), undo: () => doUndo(), snapshot: () => snapshot(), score: () => lastScore,
-      selection: () => sel, stagePathOf: p => stagePathOf(p)
+      selection: () => sel, stagePathOf: p => stagePathOf(p), unfree: p => unFree(p)
     };
 
     function claudeCopy() {
@@ -8373,7 +8530,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     const rng = (k, label, v, min, max, step, unit = '', pct = false) => '<label class="lc"><span>' + label + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '" aria-label="' + esc(label) + '"><input type="number" class="num" data-kn="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + (pct ? Math.round(v) : +(+v).toFixed(2)) + '" aria-label="' + esc(label) + ' value"><i>' + unit + '</i></label>';
     function drawBar() {
       const addRow = '<div class="lrow ladd"><span class="lbl2">' + (isCanvas ? 'Add to canvas' : 'Add') + '</span><button class="lb" data-a="addtext">＋ Text</button><button class="lb" data-a="addrect">＋ Shape</button><button class="lb" data-a="addcircle">＋ Circle</button><button class="lb" data-a="addimg">＋ Image</button><button class="lb" data-a="add">＋ Prop</button>' +
-        (isCanvas ? '<span style="flex:1"></span><button class="lb" data-a="tray" aria-pressed="' + trayOpen + '">Assets</button><button class="lb" data-a="bg" aria-pressed="' + bgOpen + '">Canvas</button>' : '') + '</div>';
+        (isCanvas ? '<span style="flex:1"></span>' + (ownerOf(api, path) && ownerOf(api, path).owner.kept ? '<button class="lb" data-a="unfree" title="Swap this canvas back for the live, editable-text section">↺ Live</button>' : '') + '<button class="lb" data-a="tray" aria-pressed="' + trayOpen + '">Assets</button><button class="lb" data-a="bg" aria-pressed="' + bgOpen + '">Canvas</button>' : '') + '</div>';
       const extra = (isCanvas && bgOpen ? bgRow() : '') + (isCanvas && trayOpen ? trayRow() : '');
       if (!r.layers.length) { bar.innerHTML = addRow + '<div class="lrow"><span class="hint">Empty canvas. Add text, a shape or an image, or drag an asset in.</span><span style="flex:1"></span><button class="lb accent" data-a="done">Done</button></div>' + extra; return; }
       const l = L(), v = V(), role = roleOf(l), st = studioOf(l), cutout = l.kind === 'cutout';
@@ -8595,6 +8752,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (a === 'addcircle') return addBasic('circle');
       if (a === 'addimg') return UI.assetPicker({ title: 'Add an image to the canvas', clientId: api.draft.clientId, onPick: m => addImage(m.sample || 'upload:' + m.id, m.name) });
       if (a === 'upload') return pickFiles();
+      if (a === 'unfree') { const p = path; close(); return api.unfree && api.unfree(p); }
       if (a === 'bg') { bgOpen = !bgOpen; drawBar(); placeBar(); return; }
       if (a === 'tray') { trayOpen = !trayOpen; drawBar(); placeBar(); return; }
       if (!l) return;
@@ -8721,6 +8879,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     });
     const kc = F.debounce(() => commit(), 400);
 
+    const onToggle = e => { if (e.target.closest && e.target.closest('.edbar')) bar.style.visibility = e.target.open ? 'hidden' : ''; };
+    document.addEventListener('toggle', onToggle, true);
     const onScroll = () => placeBar(), onResize = () => reposition();
     let roRaf = 0; const ro = window.ResizeObserver ? new ResizeObserver(() => { cancelAnimationFrame(roRaf); roRaf = requestAnimationFrame(() => S && S.box === box && !dragging && reposition()); }) : null;
     if (ro) { ro.observe(frame); ro.observe(dev); }
@@ -8731,7 +8891,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     S = {
       path, reposition, addLayer, addImage, isCanvas, box, bar,
       focusLayer: id => { const i = r.layers.findIndex(l => l.id === id); if (i >= 0) { active = i; drawBar(); drawHandles(); } },
-      destroy() { cancelAnimationFrame(raf); if (ro) ro.disconnect(); box.remove(); bar.remove(); cw.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); document.removeEventListener('pointerdown', outside, true); }
+      destroy() { cancelAnimationFrame(raf); if (ro) ro.disconnect(); document.removeEventListener('toggle', onToggle, true); box.remove(); bar.remove(); cw.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); document.removeEventListener('pointerdown', outside, true); }
     };
     reposition();
     if (!o.quiet) setTimeout(() => box.focus({ preventScroll: true }), 30);
@@ -8769,6 +8929,173 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     grid.addEventListener('keydown', e => { const t = e.target.closest('.sttile'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(t); } });
     setTimeout(() => d.querySelector('#spq').focus(), 30);
     return d;
+  };
+})();
+
+</script>
+<script>/* src/ui/freearrange.js */
+/* Free-arrange: rebuild a rendered section (or the hero) as a free canvas that looks the same,
+   with one layer per image, piece of text, button, tint and rule. The live section is kept so
+   it can be restored. Measured from the desktop preview, at 2x (1200px for a 600px email). */
+(function () {
+  'use strict';
+  const F = window.Folio, UI = F.ui;
+
+  const rgba = s => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const hexOf = c => F.toHex([c.r, c.g, c.b]);
+  const visibleColour = s => { const c = rgba(s); return c && c.a > .05 ? c : null; };
+  const firstFamily = s => String(s || '').split(',')[0].replace(/["']/g, '').trim() || 'Georgia';
+
+  /* The token behind a rendered image, when the preview shows it unchanged. */
+  function tokenFor(c, path, src) {
+    if (!path) return null;
+    const p = path.split('.'); let o = null, f = 'image';
+    if (p[0] === 'hero') o = c; else if (p[0] === 'hero2') { o = c; f = 'image2'; }
+    else if (/^b\d+$/.test(p[0])) { const b = c.blocks[+p[0].slice(1)]; if (!b) return null; if (/^c\d+$/.test(p[1] || '')) { const it = ((b.cols || [])[+p[1].slice(1)] || {}).items; o = it ? it[+p[2]] : null; } else if (p[1] === 'items') o = (b.items || [])[+p[2]]; else o = b; }
+    const tok = o && typeof o[f] === 'string' ? o[f] : null;
+    return tok && F.assetSrc(tok) === src ? tok : null;
+  }
+
+  /* Turn a data: URL into an upload so drafts stay small. */
+  async function keepImage(src, name, clientId) {
+    if (!src.startsWith('data:')) return src;
+    try {
+      const blob = await (await fetch(src)).blob();
+      const file = new File([blob], (name || 'section-image') + (blob.type === 'image/png' ? '.png' : '.jpg'), { type: blob.type || 'image/jpeg' });
+      const m = await F.assets.add(file, clientId, { quiet: true });
+      return 'upload:' + m.id;
+    } catch (e) { return src.length < 400000 ? src : null; }
+  }
+
+  /* Measure one region of the preview. secs: the section cells; skip: elements left out (the masthead). */
+  async function capture(doc, c, secs, o = {}) {
+    secs = secs.filter(Boolean); if (!secs.length) return null;
+    const win = doc.defaultView;
+    const rs = secs.map(s => s.getBoundingClientRect());
+    let top = Math.min(...rs.map(r => r.top)), bottom = Math.max(...rs.map(r => r.bottom));
+    const left = Math.min(...rs.map(r => r.left)), right = Math.max(...rs.map(r => r.right));
+    const skipEls = o.skip ? secs.flatMap(s => [...s.querySelectorAll(o.skip)]) : [];
+    if (skipEls.length) { const sb = Math.max(...skipEls.map(e => e.getBoundingClientRect().bottom)); if (sb > top && sb < bottom - 40) top = sb + 10; }
+    const W = right - left, H = bottom - top; if (W < 50 || H < 10) return null;
+    const k = 1200 / W, cw = 1200, ch = Math.round(H * k);
+    const bgOf = el => { for (let e = el; e && e !== doc.documentElement; e = e.parentElement) { const v = visibleColour(win.getComputedStyle(e).backgroundColor); if (v && v.a > .9) return hexOf(v); } return F.hex(c.bg, '#ffffff'); };
+    const bg = bgOf(secs[0]);
+    const layers = [], uses = [];
+    const box = r => ({ x: ((r.left + r.right) / 2 - left) * k / cw, y: ((r.top + r.bottom) / 2 - top) * k / ch, w: r.width * k / cw, h: r.height * k / ch });
+    const inside = r => r.bottom > top + 1 && r.top < bottom - 1 && r.right > left + 1 && r.left < right - 1;
+    const id = () => 'l' + Math.random().toString(36).slice(2, 7);
+    const consumed = [];
+    let url = '';
+    for (const sec of secs) {
+      const all = [sec, ...sec.querySelectorAll('*')];
+      for (const el of all) {
+        if (skipEls.some(s => s === el || s.contains(el))) continue;
+        const cs = win.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+        const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || !inside(r)) continue;
+        if (el.closest('.f-mob') && win.getComputedStyle(el.closest('.f-mob')).display === 'none') continue;
+        if (!url && el.tagName === 'A' && /^https?:/.test(el.getAttribute('href') || '')) url = el.getAttribute('href');
+        const b = box(r);
+        /* Tints, cards, button fills and outlines */
+        const fill = visibleColour(cs.backgroundColor);
+        const hasFill = fill && el !== secs[0] && !(secs.includes(el) && hexOf(fill) === bg) && hexOf(fill) !== bgOf(el.parentElement) && r.width * r.height > 30;
+        const sides = ['Top', 'Right', 'Bottom', 'Left'].map(sd => ({ sd, w: cs['border' + sd + 'Style'] === 'none' ? 0 : parseFloat(cs['border' + sd + 'Width']) || 0, c: visibleColour(cs['border' + sd + 'Color']) }));
+        const ring = sides.every(x => x.w >= .5 && x.c && x.w === sides[0].w && hexOf(x.c) === hexOf(sides[0].c));
+        const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.width / 2, r.height / 2) * k;
+        if (hasFill || ring) layers.push({ id: id(), kind: 'rect', crisp: true, name: el.tagName === 'A' ? 'Button' : ring && !hasFill ? 'Outline' : 'Panel', color: hasFill ? hexOf(fill) : '#000000', noFill: !hasFill, opacity: hasFill ? fill.a : 1, x: b.x, y: b.y, w: b.w, size: b.h, radius: rad, ...(ring ? { lineW: sides[0].w * k, lineC: hexOf(sides[0].c) } : {}) });
+        if (!ring) sides.forEach(({ sd, w: bw, c: col }, n) => {
+          if (bw < .5 || !col) return;
+          const t = Math.max(1, bw);
+          const rr = sd === 'Top' ? { left: r.left, right: r.right, top: r.top, bottom: r.top + t } : sd === 'Bottom' ? { left: r.left, right: r.right, top: r.bottom - t, bottom: r.bottom } : sd === 'Left' ? { left: r.left, right: r.left + t, top: r.top, bottom: r.bottom } : { left: r.right - t, right: r.right, top: r.top, bottom: r.bottom };
+          rr.width = rr.right - rr.left; rr.height = rr.bottom - rr.top; const bb = box(rr);
+          layers.push({ id: id(), kind: 'rect', crisp: true, name: 'Rule', color: hexOf(col), opacity: col.a, x: bb.x, y: bb.y, w: bb.w, size: bb.h });
+        });
+        /* Images */
+        if (el.tagName === 'IMG') {
+          const src = el.currentSrc || el.src; if (!src || r.width < 4) continue;
+          const path = (el.closest('[data-sel]') || {}).dataset ? el.closest('[data-sel]').dataset.sel : '';
+          uses.push({ i: layers.length, src, path, name: el.alt || 'Image' });
+          layers.push({ id: id(), kind: 'photo', name: (el.alt || 'Image').slice(0, 40), src, x: b.x, y: b.y, w: b.w, size: b.h, fx: .5, fy: .5, radius: (parseFloat(cs.borderTopLeftRadius) || 0) * k });
+          continue;
+        }
+        /* Text: the first element that holds text directly takes all of it, inline styling included. */
+        if (consumed.some(x => x.contains(el))) continue;
+        const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (!own) continue;
+        const text = (el.innerText || '').replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').trim(); if (!text) continue;
+        consumed.push(el);
+        const px = parseFloat(cs.fontSize) || 14;
+        const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+        const rg = doc.createRange(); rg.selectNodeContents(el); const tr = rg.getBoundingClientRect();
+        const cr = { left: r.left + pl, right: r.right - pr, top: tr.top, bottom: tr.bottom }; cr.width = cr.right - cr.left; cr.height = cr.bottom - cr.top;
+        const tb = box(cr);
+        const lhPx = cs.lineHeight === 'normal' ? px * 1.2 : parseFloat(cs.lineHeight);
+        const ls = cs.letterSpacing === 'normal' ? 0 : (parseFloat(cs.letterSpacing) || 0) / px * 100;
+        const al = cs.textAlign === 'center' ? 'center' : (cs.textAlign === 'right' || cs.textAlign === 'end') ? 'right' : 'left';
+        const col = visibleColour(cs.color) || { r: 0, g: 0, b: 0, a: 1 };
+        /* Accent words on a line of their own (a coloured *Glow*) become their own layer so the colour survives. */
+        let lines = text.split('\n');
+        [...el.querySelectorAll('*')].forEach(sub => {
+          const ccs = win.getComputedStyle(sub), cc = visibleColour(ccs.color); if (!cc || hexOf(cc) === hexOf(col) && ccs.fontStyle === cs.fontStyle) return;
+          const t = (sub.innerText || '').trim(); const li = t ? lines.findIndex(x => x.trim() === t) : -1; if (li < 0) return;
+          lines[li] = '';
+          const tn = doc.createTreeWalker(sub, 4).nextNode(); const cg = doc.createRange(); if (tn) cg.selectNodeContents(tn); else cg.selectNodeContents(sub); const cr2 = [...cg.getClientRects()].find(q => q.width > 1) || cg.getBoundingClientRect();
+          const cpx = parseFloat(ccs.fontSize) || px;
+          layers.push({ id: id(), kind: 'text', text: t, font: firstFamily(ccs.fontFamily), weight: Math.round((parseInt(ccs.fontWeight, 10) || 400) / 100) * 100, italic: ccs.fontStyle === 'italic', upper: false, align: al,
+            ls: F.clamp(ccs.letterSpacing === 'normal' ? 0 : (parseFloat(ccs.letterSpacing) || 0) / cpx * 100, -10, 60), lh: F.clamp(lhPx / px, .7, 2.5), size: cpx * k / cw, w: Math.min(1.2, tb.w * 1.02 + .004), color: hexOf(cc), opacity: cc.a, x: tb.x, y: ((cr2.top + cr2.bottom) / 2 - top) * k / ch });
+        });
+        const mainText = lines.join('\n');
+        layers.push({ id: id(), kind: 'text', text: mainText.slice(0, 400), font: firstFamily(cs.fontFamily), weight: Math.round((parseInt(cs.fontWeight, 10) || 400) / 100) * 100,
+          italic: cs.fontStyle === 'italic', upper: false, align: al, ls: F.clamp(ls, -10, 60), lh: F.clamp(lhPx / px, .7, 2.5),
+          size: px * k / cw, w: Math.min(1.2, tb.w * 1.02 + .004), color: hexOf(col), opacity: col.a, x: tb.x, y: tb.y });
+      }
+    }
+    /* Images: reuse the original asset where the preview shows it unchanged; otherwise keep what you see. */
+    for (const u of uses) {
+      const tok = tokenFor(c, u.path, u.src);
+      const s = tok || (await keepImage(u.src, u.name.replace(/[^\w ]+/g, '').slice(0, 30), c.clientId));
+      if (s) layers[u.i].src = s; else layers[u.i] = null;
+    }
+    const list = layers.filter(Boolean);
+    const dropped = Math.max(0, list.length - 40);
+    const fonts = [...new Set(list.filter(l => l.kind === 'text').map(l => l.font))];
+    if (F.fx) await Promise.all(fonts.map(f => F.fx.fonts.ready(f)));
+    return { art: { w: cw, h: F.clamp(ch, 200, 2400), bg: { mode: 'solid', c1: bg, c2: bg }, texture: 'none', light: { angle: -40, strength: 0 }, layers: list.slice(-40) }, url, dropped };
+  }
+
+  const KEEP_LIVE = ['cta', 'signoff', 'spacer'];
+  UI.freeArrange = {
+    KEEP_LIVE,
+    /* target: 'hero' or 'bN'. Returns the canvas block, or null if nothing could be measured. */
+    async build(doc, c, target) {
+      if (target === 'hero') {
+        const secs = [...doc.querySelectorAll('td[data-sec="hero"],td[data-sec="herotext"]')];
+        const res = await capture(doc, c, secs, { skip: '[data-sel="mast"],[data-sel="tagline"]' }); if (!res) return null;
+        return { block: { type: 'image', style: 'full', canvas: true, staged: true, image: '', alt: '', url: c.url || res.url, art: res.art, kept: { kind: 'hero' } }, dropped: res.dropped };
+      }
+      const i = +target.slice(1), b = c.blocks[i]; if (!b) return null;
+      let secs = [...doc.querySelectorAll('td[data-sec="' + target + '"]')];
+      if (!secs.length) { const el = doc.querySelector('[data-sel="' + target + '"]'); if (el) secs = [el]; }
+      if (!secs.length) { const parts = [...doc.querySelectorAll('[data-sel^="' + target + '."]')]; if (parts.length) { let a = parts[0]; while (a && !parts.every(p => a.contains(p))) a = a.parentElement; if (a) secs = [a]; } }
+      /* A card in a grid row is too narrow to be a canvas on its own: take the whole row. */
+      let covers = [i];
+      if (secs.length === 1) {
+        const ref = Math.max(...[...doc.querySelectorAll('td[data-sec]')].map(e => e.getBoundingClientRect().width), doc.body.getBoundingClientRect().width * .5, 300);
+        if (secs[0].getBoundingClientRect().width < ref * .8) {
+          let row = secs[0].parentElement;
+          while (row && row !== doc.body && row.getBoundingClientRect().width < ref * .85) row = row.parentElement;
+          if (row && row !== doc.body) {
+            const ids = c.blocks.map((x, k) => k).filter(k => { const e = doc.querySelector('[data-sel="b' + k + '"]'); return e && row.contains(e); });
+            let lo = i, hi = i; while (ids.includes(lo - 1)) lo--; while (ids.includes(hi + 1)) hi++;
+            covers = []; for (let k = lo; k <= hi; k++) covers.push(k);
+            if (covers.length && covers.every(k => !c.blocks[k].canvas && !KEEP_LIVE.includes(c.blocks[k].type))) secs = [row]; else covers = [i];
+          }
+        }
+      }
+      const res = await capture(doc, c, secs); if (!res) return null;
+      const kept = covers.length > 1 ? { kind: 'blocks', blocks: covers.map(k => F.clone(c.blocks[k])) } : { kind: 'block', block: F.clone(b) };
+      return { block: { type: 'image', style: 'full', canvas: true, staged: true, image: '', alt: '', url: b.url || res.url, art: res.art, kept }, covers, dropped: res.dropped };
+    }
   };
 })();
 
@@ -9988,6 +10315,80 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
   };
 
   window.addEventListener('load', () => setTimeout(() => K.start(), 1200));
+})();
+
+</script>
+<script>/* src/ui/palette.js */
+/* Quick jump (⌘K / Ctrl K): go anywhere, open a campaign, start from a template or run an editor tool. */
+(() => {
+  const F = window.Folio, UI = F.ui;
+  let dlg, input, list, items = [], idx = 0;
+  const esc = F.esc;
+  const click = act => () => { const b = document.querySelector('[data-act="' + act + '"]'); if (b) b.click(); };
+  function commands() {
+    const out = [];
+    const inEditor = !!document.querySelector('.edbar');
+    if (inEditor) {
+      [['preview', 'Preview the email', 'P'], ['export', 'Export for Klaviyo', ''], ['review', 'Review the whole email', 'R'], ['inbox', 'Inbox check', ''],
+        ['comments', 'Comments and approval', 'C'], ['add', 'Add a section or element', 'A'], ['freeall', 'Free-arrange the whole email', ''], ['versions', 'Versions', ''],
+        ['undo', 'Undo', '⌘Z'], ['redo', 'Redo', '⇧⌘Z']]
+        .forEach(([a, l, k]) => { if (document.querySelector('[data-act="' + a + '"]')) out.push({ group: 'This email', label: l, key: k, run: click(a) }); });
+      out.push({ group: 'This email', label: 'Switch to desktop preview', run: () => UI.current && UI.current.setDevice && UI.current.setDevice('desktop') });
+      out.push({ group: 'This email', label: 'Switch to mobile preview', run: () => UI.current && UI.current.setDevice && UI.current.setDevice('mobile') });
+    }
+    [['#/', 'Home'], ['#/templates', 'Templates'], ['#/assets', 'Assets'], ['#/reference', 'Design from a reference']]
+      .forEach(([h, l]) => out.push({ group: 'Go to', label: l, run: () => { location.hash = h; } }));
+    try {
+      F.clients.drafts().slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 12)
+        .forEach(d => out.push({ group: 'Campaigns', label: d.name || 'Untitled', hint: F.ago ? F.ago(d.updatedAt) : '', run: () => UI.go('#/edit/' + encodeURIComponent(d.id)) }));
+    } catch (e) { /* no drafts yet */ }
+    try {
+      F.allTemplates().forEach(t => out.push({ group: 'New from template', label: t.name, hint: t.family || '', run: () => UI.createFrom(t) }));
+    } catch (e) { /* templates not ready */ }
+    return out;
+  }
+  const score = (q, s) => {
+    s = s.toLowerCase(); if (!q) return 1; const i = s.indexOf(q); if (i === 0) return 100; if (i > 0) return 60 - i / 10;
+    let k = 0; for (const ch of s) if (ch === q[k]) k++; return k === q.length ? 10 : 0;
+  };
+  function draw() {
+    const q = input.value.trim().toLowerCase();
+    items = commands().map(c => ({ c, s: score(q, c.label + ' ' + c.group) })).filter(x => x.s > 0);
+    if (q) items.sort((a, b) => b.s - a.s);
+    items = items.slice(0, 60).map(x => x.c); idx = Math.min(idx, Math.max(0, items.length - 1));
+    let last = '';
+    list.innerHTML = items.length ? items.map((c, i) => (c.group !== last && !q ? '<li class="pgroup">' + esc(last = c.group) + '</li>' : '') +
+      '<li><button type="button" class="pitem' + (i === idx ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(c.label) + '</span>' +
+      (q ? '<small>' + esc(c.group) + '</small>' : c.hint ? '<small>' + esc(c.hint) + '</small>' : '') + (c.key ? '<kbd>' + esc(c.key) + '</kbd>' : '') + '</button></li>').join('')
+      : '<li class="pempty">Nothing matches “' + esc(input.value) + '”.</li>';
+    const on = list.querySelector('.pitem.on'); on && on.scrollIntoView({ block: 'nearest' });
+  }
+  function run(i) { const c = items[i]; if (!c) return; close(); setTimeout(() => c.run(), 30); }
+  function open() {
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.className = 'sheet palette'; dlg.setAttribute('aria-label', 'Quick jump');
+      dlg.innerHTML = '<div class="pbox"><span class="pglass" aria-hidden="true">⌕</span><input type="search" placeholder="Jump to a page, campaign, template or tool…" aria-label="Search" autocomplete="off"><kbd>Esc</kbd></div><ul class="plist" role="listbox"></ul>' +
+        '<div class="pfoot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>⌘K</kbd> toggle</span></div>';
+      document.body.append(dlg);
+      input = dlg.querySelector('input'); list = dlg.querySelector('.plist');
+      input.addEventListener('input', () => { idx = 0; draw(); });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); idx = (idx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % Math.max(1, items.length); draw(); }
+        else if (e.key === 'Enter') { e.preventDefault(); run(idx); }
+      });
+      list.addEventListener('click', e => { const b = e.target.closest('.pitem'); if (b) run(+b.dataset.i); });
+      list.addEventListener('mousemove', e => { const b = e.target.closest('.pitem'); if (b && +b.dataset.i !== idx) { idx = +b.dataset.i; list.querySelectorAll('.pitem').forEach(x => x.classList.toggle('on', x === b)); } });
+      dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+    }
+    input.value = ''; idx = 0; draw();
+    if (!dlg.open) dlg.showModal(); input.focus();
+  }
+  function close() { if (dlg && dlg.open) dlg.close(); }
+  UI.palette = { open, close, get isOpen() { return !!(dlg && dlg.open); } };
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopPropagation(); UI.palette.isOpen ? close() : open(); }
+  }, true);
+  document.addEventListener('click', e => { if (e.target.closest('[data-act="palette"]')) open(); });
 })();
 
 </script>
