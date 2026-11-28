@@ -10296,7 +10296,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     let ctrl = null, mode = 'rewrite';
     const d = UI.sheet('<div class="hd"><div><p class="eyebrow">Write with Claude</p><h2 class="h2">' + esc(o.label || 'Copy') + '</h2></div><button class="btn ghost icon" data-close aria-label="Close">✕</button></div>' +
       '<div class="bd">' + F.claude.keyForm() +
-      '<p class="hint" style="margin-bottom:6px">Now</p><blockquote class="aicur">' + (o.text ? esc(F.email.plain(o.text)) : '<i>Empty</i>') + '</blockquote>' +
+      '<p class="eyebrow" style="margin:18px 0 6px">Current text</p><blockquote class="aicur">' + (o.text ? esc(F.email.plain(o.text)) : '<i>Empty</i>') + '</blockquote>' +
       '<div class="chips" style="margin:12px 0" role="group" aria-label="Direction">' + F.claude.MODES.map(([k, t]) => '<button class="chip" data-mode="' + k + '" aria-pressed="' + (k === mode) + '">' + esc(t) + '</button>').join('') + '</div>' +
       '<label class="field"><span>Extra direction (optional)</span><input data-ai="ins" placeholder="e.g. mention the free skin consultation, keep it under 6 words"></label>' +
       '<p class="hint">Voice: ' + esc(((F.clients.get(o.campaign && o.campaign.clientId) || F.clients.active()) || {}).tone || 'Calm, expert, warm.') + '</p>' +
