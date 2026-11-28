@@ -794,6 +794,20 @@ dialog.palette::backdrop{background:rgba(29,27,24,.32);backdrop-filter:blur(4px)
 .btn.freebig b{font-size:13px;font-weight:600}
 .btn.freebig small{font-size:11.5px;opacity:.82;font-weight:400}
 
+/* ---------- M12 locks, corners and text effects ---------- */
+.lockcard{display:flex;gap:12px;align-items:flex-start;padding:14px;margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.lockcard .lkic{font-size:20px;line-height:1}
+.lockcard b{display:block;font-size:13px;margin-bottom:2px}
+.lockcard p{font-size:12px;color:var(--muted);line-height:1.45}
+.sec.locked .grip{opacity:.35;cursor:not-allowed}
+.sec.locked .lbl b .lk{font-style:normal;font-size:11px}
+.hnd.locked{border-style:dashed!important;border-color:rgba(29,27,24,.25)!important;cursor:default;pointer-events:none}
+.hnd.locked.on{pointer-events:none;outline:1px dashed rgba(200,70,43,.6);outline-offset:2px}
+.hnd.locked.on::after{content:'🔒';position:absolute;top:-11px;right:-11px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#fff;box-shadow:var(--shadow-2)}
+.chipl span{white-space:nowrap}
+.lrow.lfx{flex-basis:100%;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+.lrow.ctl.locked{align-items:center}
+
 </style>
 </head>
 <body>
@@ -3068,7 +3082,17 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
       o.size = num(l.size, .07, .01, .4); o.w = num(l.w, .8, .01, 1.2);
       o.color = F.hex(l.color, '#ffffff');
       o.shadow.on = !!(l.shadow && l.shadow.on); o.contact.on = false;
+      const te = l.te && typeof l.te === 'object' ? l.te : {}, q = {};
+      if (te.outline) q.outline = { w: num(te.outline.w, .06, .005, .4), c: F.hex(te.outline.c, '#1d1b18') };
+      if (te.glow) q.glow = { c: F.hex(te.glow.c, '#ffd9a8'), b: num(te.glow.b, 30, 2, 160), a: num(te.glow.a, .9, 0, 1) };
+      if (te.hl) q.hl = { c: F.hex(te.hl.c, '#fff2a8'), pad: num(te.hl.pad, .3, 0, 1.5), r: num(te.hl.r, .4, 0, 1), a: num(te.hl.a, 1, 0, 1) };
+      if (te.grad) q.grad = { c2: F.hex(te.grad.c2, '#c8462b'), angle: num(te.grad.angle, 90, -180, 180) };
+      if (te.echo) q.echo = { c: F.hex(te.echo.c, '#1d1b18'), d: num(te.echo.d, .08, .01, .5), angle: num(te.echo.angle, 135, -180, 180) };
+      if (te.hollow && q.outline) q.hollow = true;
+      if (Object.keys(q).length) o.te = q;
+      const cv = num(l.curve, 0, -100, 100); if (cv) o.curve = cv;
     }
+    if (l.locked) o.locked = true;
     if (o.kind === 'rect') { o.size = num(l.size, .6, .0005, 3); o.w = num(l.w, 1, .001, 3); }
     if (o.kind === 'rect' || o.kind === 'circle') { if (l.crisp) o.crisp = true; if (l.noFill) o.noFill = true; const lw = num(l.lineW, 0, 0, 60); if (lw) { o.lineW = lw; o.lineC = F.hex(l.lineC, '#000000'); } }
     if (F.fx) { const adj = F.fx.cleanAdj(l.adj); if (adj && o.kind !== 'text') o.adj = adj; }
@@ -3194,17 +3218,56 @@ window.Folio=window.Folio||{};Folio.studioImages={"acrylic-disc":{"src":"data:im
     const lineH = px * l.lh, widths = lines.map(width);
     return { lines, widths, px, sp, lineH, w: Math.max(maxW, ...widths), h: Math.max(lineH, lines.length * lineH) };
   };
+  /* Text with effects: highlight, 3D echo, glow, outline, gradient or hollow fill, and a curve along an arc. */
   function paintText(ctx, r, l, b) {
-    const t = A.textLayout(r, l);
+    const t = A.textLayout(r, l), te = l.te || {}, curve = l.curve || 0;
     ctx.translate(b.cx, b.cy); ctx.rotate(l.rot * Math.PI / 180);
-    ctx.font = fontOf(l, t.px); ctx.fillStyle = l.color; ctx.textBaseline = 'middle';
-    if (l.shadow.on) { ctx.shadowColor = F.rgba(l.shadow.color, l.shadow.opacity); ctx.shadowBlur = l.shadow.blur * .4; ctx.shadowOffsetY = Math.min(12, l.shadow.distance * .1); }
+    ctx.font = fontOf(l, t.px); ctx.textBaseline = 'middle';
+    /* Where every run of text goes: whole lines when straight and unspaced, otherwise glyph by glyph. */
+    const runs = [], boxes = [];
     t.lines.forEach((line, i) => {
       const y = -t.h / 2 + t.lineH * (i + .5), lw = t.widths[i];
       let x = l.align === 'left' ? -b.w / 2 : l.align === 'right' ? b.w / 2 - lw : -lw / 2;
-      if (!t.sp) { ctx.textAlign = 'left'; ctx.fillText(line, x, y); return; }
-      ctx.textAlign = 'left'; for (const ch of line) { ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + t.sp; }
+      if (!line) return;
+      if (curve) {
+        const th = curve / 100 * Math.PI, R = lw / Math.abs(th), sg = Math.sign(curve);
+        let u = 0;
+        for (const ch of line) {
+          const cw = ctx.measureText(ch).width, a = (u + cw / 2 - lw / 2) / R;
+          runs.push({ s: ch, x: R * Math.sin(a), y: y + sg * R - sg * R * Math.cos(a), rot: sg * a, c: true });
+          u += cw + t.sp;
+        }
+        return;
+      }
+      boxes.push({ x, y, w: lw });
+      if (!t.sp) { runs.push({ s: line, x, y, rot: 0 }); return; }
+      for (const ch of line) { runs.push({ s: ch, x, y, rot: 0 }); x += ctx.measureText(ch).width + t.sp; }
     });
+    const pass = fn => runs.forEach(g => { ctx.save(); ctx.translate(g.x, g.y); if (g.rot) ctx.rotate(g.rot); ctx.textAlign = g.c ? 'center' : 'left'; fn(g.s); ctx.restore(); });
+    if (te.hl) {
+      const pad = te.hl.pad * t.px, hh = t.px * 1.12 + pad;
+      ctx.save(); ctx.fillStyle = F.rgba(te.hl.c, te.hl.a);
+      boxes.forEach(q => { ctx.beginPath(); roundRect(ctx, q.x - pad, q.y - hh / 2, q.w + pad * 2, hh, te.hl.r * hh / 2); ctx.fill(); });
+      ctx.restore();
+    }
+    if (te.echo) {
+      const steps = Math.max(1, Math.round(te.echo.d * t.px)), dir = (te.echo.angle == null ? 135 : te.echo.angle) * Math.PI / 180;
+      ctx.save(); ctx.fillStyle = te.echo.c;
+      for (let s2 = steps; s2 >= 1; s2--) { ctx.save(); ctx.translate(Math.cos(dir) * s2, Math.sin(dir) * s2); pass(s => ctx.fillText(s, 0, 0)); ctx.restore(); }
+      ctx.restore();
+    }
+    if (l.shadow.on) { ctx.save(); ctx.shadowColor = F.rgba(l.shadow.color, l.shadow.opacity); ctx.shadowBlur = l.shadow.blur * .4; ctx.shadowOffsetY = Math.min(12, l.shadow.distance * .1); ctx.fillStyle = te.hollow ? 'rgba(0,0,0,0)' : l.color; if (te.hollow && te.outline) { ctx.lineWidth = te.outline.w * t.px; ctx.strokeStyle = te.outline.c; ctx.lineJoin = 'round'; pass(s => ctx.strokeText(s, 0, 0)); } else pass(s => ctx.fillText(s, 0, 0)); ctx.restore(); }
+    if (te.glow) {
+      ctx.save(); ctx.shadowColor = F.rgba(te.glow.c, te.glow.a); ctx.fillStyle = te.glow.c;
+      [1, .55].forEach(m => { ctx.shadowBlur = te.glow.b * m; pass(s => ctx.fillText(s, 0, 0)); });
+      ctx.restore();
+    }
+    if (te.outline) { ctx.save(); ctx.lineWidth = te.outline.w * t.px * (te.hollow ? 1 : 2); ctx.strokeStyle = te.outline.c; ctx.lineJoin = 'round'; ctx.miterLimit = 2; pass(s => ctx.strokeText(s, 0, 0)); ctx.restore(); }
+    if (!te.hollow) {
+      let fill = l.color;
+      if (te.grad) { const an = te.grad.angle * Math.PI / 180, dx = Math.cos(an) * b.w / 2, dy = Math.sin(an) * t.h / 2, g = ctx.createLinearGradient(-dx, -dy, dx, dy); g.addColorStop(0, l.color); g.addColorStop(1, te.grad.c2); fill = g; }
+      ctx.fillStyle = fill; pass(s => ctx.fillText(s, 0, 0));
+    }
   }
 
   /* Source rectangle and aspect of a layer image after its crop. */
@@ -6794,6 +6857,19 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     /* ---------- state ---------- */
     function save() { S.touch(c); $('#edsave').textContent = F.ago(c.updatedAt); }
     function snapshot() { const now = JSON.stringify(c); if (now !== lastSnap) { undo.push(lastSnap); if (undo.length > 80) undo.shift(); redo.length = 0; lastSnap = now; } }
+    /* Locked sections: nothing in them can be typed into, moved, deleted, restyled or free-arranged until unlocked. */
+    const lockedAt = p => { p = String(p || ''); const m = /^b(\d+)/.exec(p); if (m) return !!(c.blocks[+m[1]] && c.blocks[+m[1]].locked); return /^(hero|hero2|mast|tagline)(\.|$)/.test(p) && c.heroLocked === '1'; };
+    const lockMsg = () => F.toast('This section is locked. Unlock it in the Inspector to change it.');
+    function toggleLock(i) {
+      snapshot();
+      let on;
+      if (i < 0) { on = c.heroLocked !== '1'; if (on) c.heroLocked = '1'; else delete c.heroLocked; }
+      else { const b = c.blocks[i]; if (!b) return; on = !b.locked; if (on) b.locked = true; else delete b.locked; }
+      if (on && UI.stage && UI.stage.active) UI.stage.close();
+      if (UI.richActive) UI.richActive.finish(true);
+      commit({ insp: true });
+      F.toast(on ? (i < 0 ? 'Hero' : 'Section') + ' locked. It can’t be edited, moved or deleted until you unlock it.' : (i < 0 ? 'Hero' : 'Section') + ' unlocked.', { action: 'Undo', onAction: doUndo });
+    }
     function commit(opts = {}) { snapshot(); save(); if (opts.list !== false) drawList(); if (opts.insp) drawInspector(); paint(); }
     if (F.versions && c.id) F.versions.daily(c); // one automatic version per day, taken when the draft is opened
     function restore(json) { const o = JSON.parse(json); Object.keys(c).forEach(k => delete c[k]); Object.assign(c, o); lastSnap = json; save(); $('#cname').value = c.name; drawList(); drawInspector(); paint(); }
@@ -6833,6 +6909,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       doc.addEventListener('click', e => {
         const a = e.target.closest('a'); if (a) e.preventDefault();
         const el = e.target.closest('[data-sel]'); if (!el || el.isContentEditable) return;
+        if (lockedAt(el.dataset.sel)) { const top = el.dataset.sel.split('.')[0]; select(/^(hero2|mast|tagline)$/.test(top) ? 'hero' : top, { from: 'canvas' }); return; }
         /* Click once to select, click the selected text again to type in it (as in Canva and Figma). */
         const txt = e.target.closest('h1[data-sel],h2[data-sel],p[data-sel],a[data-sel],div[data-sel="mast"],div[data-sel="tagline"]');
         /* One click on any text puts the cursor right where you clicked; images and sections are selected for the Inspector. */
@@ -6846,7 +6923,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       });
       doc.addEventListener('dblclick', e => {
         const el = e.target.closest('h1[data-sel],h2[data-sel],p[data-sel],a[data-sel],div[data-sel="mast"],div[data-sel="tagline"]');
-        if (el && !el.isContentEditable) inlineEdit(el);
+        if (el && !el.isContentEditable && !lockedAt(el.dataset.sel)) inlineEdit(el);
       });
       doc.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); UI.palette && UI.palette.open(); return; } keys(e); });
       UI.fit(frame); setTimeout(() => { UI.fit(frame); drawInserts(); placeCtx(); }, 400);
@@ -6862,6 +6939,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     /* Direct text editing on the canvas. */
     function inlineEdit(el, at) {
       const path = el.dataset.sel, [owner, field] = resolve(path);
+      if (lockedAt(path)) return lockMsg();
       if (!owner || !['title', 'kicker', 'body', 'sub', 'cta', 'masthead', 'tagline', 'price', 'label', 'caption'].includes(field)) return;
       if (['title', 'kicker', 'body', 'sub', 'label', 'caption'].includes(field) && UI.richEdit) {
         if (UI.richActive) UI.richActive.finish(true);
@@ -6919,7 +6997,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       sel = path; highlight(o.from !== 'canvas');
       drawList(); drawInspector(); placeCtx();
       const sp = stagePathOf(path);
-      if (sp && UI.stage) UI.stage.open(api, sp, { quiet: o.from !== 'canvas' }); else if (UI.stage && UI.stage.active && UI.stage.path !== path.split('.')[0]) UI.stage.close();
+      if (sp && UI.stage && !lockedAt(sp)) UI.stage.open(api, sp, { quiet: o.from !== 'canvas' }); else if (UI.stage && UI.stage.active && (UI.stage.path !== path.split('.')[0] || lockedAt(path))) UI.stage.close();
       const parts = path.split('.'), f = parts[1] === 'items' ? parts[3] : parts[1];
       if (o.typing) { /* typing on the canvas: keep the keyboard there, just open the Inspector */ }
       else if (rowElOf(path) && o.from === 'canvas') focusGroup('[data-rowel="' + rowElOf(path) + '"]');
@@ -6957,11 +7035,11 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const h = head();
       let html = '<li class="sec fixed" role="option" tabindex="0" data-path="hero" aria-selected="' + (h === 'hero' || h === 'hero2' || h === 'mast' || h === 'tagline') + '"><span class="grip" aria-hidden="true">◆</span><span class="thumb" style="' + thumbOf(c.heroMode === 'art' ? '' : c.image) + (c.heroMode === 'art' ? ';background:linear-gradient(135deg,' + (c.heroArt && c.heroArt.bg ? c.heroArt.bg.c1 + ',' + c.heroArt.bg.c2 : '#f4e0c6,#d9ae86') + ')' : '') + '"></span><span class="lbl"><b>' + esc(c.heroOff && c.heroOff !== '0' ? (c.masthead || c.brand || 'Masthead') : F.email.plain(c.title || 'Hero').replace(/\n/g, ' ')) + '</b><small>' + (c.heroOff && c.heroOff !== '0' ? 'Masthead · hero detached' : 'Masthead &amp; hero') + '</small></span></li>';
       html += layersFor(-1, h);
-      html += c.blocks.map((b, i) => { const l = blockLabel(b, i); return '<li class="sec' + (multi.has(i) ? ' multi' : '') + '" role="option" tabindex="0" data-path="b' + i + '" data-i="' + i + '" aria-selected="' + (h === 'b' + i || multi.has(i)) + '">' +
+      html += c.blocks.map((b, i) => { const l = blockLabel(b, i); return '<li class="sec' + (multi.has(i) ? ' multi' : '') + (b.locked ? ' locked' : '') + '" role="option" tabindex="0" data-path="b' + i + '" data-i="' + i + '" aria-selected="' + (h === 'b' + i || multi.has(i)) + '">' +
         '<button class="grip" data-grip aria-label="Move ' + esc(l.title) + ' (Space to pick up, arrows to move)" style="border:0;background:none;padding:0">⋮⋮</button>' +
         '<span class="thumb" style="' + (b.type === 'bridge' ? 'background:linear-gradient(180deg,' + ((b.art && b.art.bg && b.art.bg.c1) || '#f6ede1') + ' 50%,' + ((b.art && b.art.bg && b.art.bg.c2) || '#a44a2c') + ' 50%)' : thumbOf(b.type === 'row' ? ((b.cols || []).flatMap(x => x.items || []).find(x => x.t === 'image' && x.image) || {}).image : b.image)) + '"></span>' +
-        '<span class="lbl"><b>' + esc(l.title.replace(/\n/g, ' ')) + '</b><small>' + esc(l.type) + (Array.isArray(b.generated) && b.generated.length ? ' · generated copy' : '') + '</small></span>' +
-        '<span class="ops"><button class="btn sm icon ghost" data-op="dup" data-i="' + i + '" title="Duplicate" aria-label="Duplicate section">⧉</button><button class="btn sm icon ghost" data-op="del" data-i="' + i + '" title="Delete" aria-label="Delete section">✕</button></span></li>' + layersFor(i, h); }).join('');
+        '<span class="lbl"><b>' + (b.locked ? '<i class="lk" title="Locked">🔒</i> ' : '') + esc(l.title.replace(/\n/g, ' ')) + '</b><small>' + esc(l.type) + (Array.isArray(b.generated) && b.generated.length ? ' · generated copy' : '') + '</small></span>' +
+        '<span class="ops"><button class="btn sm icon ghost" data-op="dup" data-i="' + i + '" title="Duplicate" aria-label="Duplicate section">⧉</button>' + (b.locked ? '' : '<button class="btn sm icon ghost" data-op="del" data-i="' + i + '" title="Delete" aria-label="Delete section">✕</button>') + '</span></li>' + layersFor(i, h); }).join('');
       html += '<li class="sec fixed" role="option" tabindex="0" data-path="footer" aria-selected="' + (h === 'footer') + '"><span class="grip" aria-hidden="true">◆</span><span class="thumb"></span><span class="lbl"><b>Footer</b><small>Organisation &amp; unsubscribe</small></span></li>';
       list.innerHTML = html;
     }
@@ -6978,6 +7056,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     }
     function move(from, to) {
       if (to < 0 || to >= c.blocks.length || from === to) return;
+      if (c.blocks[from] && c.blocks[from].locked) return lockMsg();
       const items = c.blocks.slice(); const [m] = items.splice(from, 1); items.splice(to, 0, m); c.blocks = items;
       if (sel.startsWith('b' + from)) sel = sel.replace('b' + from, 'b' + to);
       flip(() => { snapshot(); save(); drawList(); }); paint();
@@ -7000,6 +7079,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     $('#seclist').addEventListener('pointerdown', e => {
       const grip = e.target.closest('[data-grip]'); if (!grip) return;
       const li = grip.closest('.sec'); const i = +li.dataset.i;
+      if (c.blocks[i] && c.blocks[i].locked) { e.preventDefault(); return lockMsg(); }
       e.preventDefault(); grip.setPointerCapture(e.pointerId);
       const rect = li.getBoundingClientRect();
       drag = { i, li, grip, startY: e.clientY, offset: e.clientY - rect.top, target: i, line: document.createElement('li') };
@@ -7019,7 +7099,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     const endDrag = () => {
       if (!drag) return; const { i, target, li, line } = drag; drag = null;
       line.remove(); li.classList.remove('lifted'); li.style.transform = '';
-      if (target !== i) { const items = c.blocks.slice(); const [m] = items.splice(i, 1); items.splice(target, 0, m); c.blocks = items; sel = 'b' + target; commit({ insp: true }); }
+      if (target !== i && !c.blocks[i].locked) { const items = c.blocks.slice(); const [m] = items.splice(i, 1); items.splice(target, 0, m); c.blocks = items; sel = 'b' + target; commit({ insp: true }); }
     };
     $('#seclist').addEventListener('pointerup', endDrag); $('#seclist').addEventListener('pointercancel', endDrag);
     // Keyboard drag: Space picks up, arrows move, Space/Enter drops, Escape cancels. Alt+arrows move directly.
@@ -7053,6 +7133,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         drawList(); drawInspector(); return;
       }
       const op = e.target.closest('[data-op]');
+      if (op && op.dataset.op === 'del' && c.blocks[+op.dataset.i] && c.blocks[+op.dataset.i].locked) return lockMsg();
       if (op) { const i = +op.dataset.i; if (op.dataset.op === 'dup') { c.blocks.splice(i + 1, 0, F.clone(c.blocks[i])); sel = 'b' + (i + 1); } else { c.blocks.splice(i, 1); sel = 'hero'; F.toast('Section deleted.', { action: 'Undo', onAction: doUndo }); } commit({ insp: true }); return; }
       const li = e.target.closest('.sec'); if (li && !e.target.closest('[data-grip]')) select(li.dataset.path);
     });
@@ -7156,8 +7237,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (h === 'style') html += stylePanel();
       else if (h === 'footer') html += '<h3>Footer</h3><p class="crumb">Klaviyo fills these tags at send time</p><p class="note">Organisation name and address come from <code>{{ organization.name }}</code> and <code>{{ organization.full_address }}</code>. The unsubscribe link uses <code>{% unsubscribe_link %}</code>, which Klaviyo requires for marketing templates.</p>' + choose('greeting', 'Personalised greeting', c.greeting || 'Off', [['Off', 'Off'], ['On', 'On: “Hello {{ first_name }}”']]);
       else if (multi.size > 1) html += bulkPanel();
-      else if (/^b\d+$/.test(h)) html += blockPanel(+h.slice(1));
-      else html += heroPanel();
+      else if (/^b\d+$/.test(h)) html += c.blocks[+h.slice(1)] && c.blocks[+h.slice(1)].locked ? lockedPanel(+h.slice(1)) : blockPanel(+h.slice(1));
+      else html += c.heroLocked === '1' ? lockedPanel(-1) : heroPanel();
       box.innerHTML = html + '</div>';
       if (UI.aiWrite) addAiButtons(box);
     }
@@ -7194,7 +7275,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (v === 'hideM' || v === 'hideD') list.forEach(i => F.styles.set(c, 'b' + i, v, true));
       else if (v === 'show') list.forEach(i => { F.styles.set(c, 'b' + i, 'hideM', undefined); F.styles.set(c, 'b' + i, 'hideD', undefined); });
       else if (v === 'dup') { const copies = list.map(i => F.clone(c.blocks[i])); c.blocks.splice(list[list.length - 1] + 1, 0, ...copies); multi.clear(); copies.forEach((x, k) => multi.add(list[list.length - 1] + 1 + k)); }
-      else if (v === 'del') { list.slice().reverse().forEach(i => c.blocks.splice(i, 1)); multi.clear(); sel = 'hero'; F.toast(list.length + ' sections deleted.', { action: 'Undo', onAction: doUndo }); }
+      else if (v === 'del') { const kept = list.filter(i => c.blocks[i] && c.blocks[i].locked).length, gone = list.filter(i => !(c.blocks[i] && c.blocks[i].locked)); gone.slice().reverse().forEach(i => c.blocks.splice(i, 1)); multi.clear(); sel = 'hero'; F.toast(gone.length + ' sections deleted.' + (kept ? ' ' + kept + ' locked section' + (kept > 1 ? 's were' : ' was') + ' kept.' : ''), { action: 'Undo', onAction: doUndo }); }
       commit({ insp: true });
     }
     function heroPanel() {
@@ -7203,7 +7284,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         '<details class="group" open><summary>Masthead</summary>' + fld('masthead', 'Masthead', c.masthead || c.brand) + fld('tagline', 'Tagline under masthead', c.tagline) + '</details>' +
         '<details class="group" open><summary>Hero</summary><p class="hint" style="margin-bottom:10px">Your headline, image and button now live in an editable row, so every part can move or change.</p><div class="row" style="gap:6px"><button class="btn sm" data-selpath="b0">Edit the hero row</button><button class="btn sm ghost" data-act="heroreattach">Restore the family hero</button></div></details>' + designGroup('masthead', false);
       const art = c.heroMode === 'art';
-      return '<h3>Hero</h3><p class="crumb">' + esc(F.families[fam].name) + ' · masthead, headline and lead image</p><button class="btn accent freebig" data-act="freearr" data-target="hero" title="Turn the hero into a free canvas: drag, layer and restyle every piece"><b>✥ Free-arrange the hero</b><small>Drag, layer and restyle every piece</small></button>' + elementPicker(-1) + (sel !== 'hero' && /^(hero\.|hero2\.|mast$|tagline$)/.test(sel) ? designGroup(sel, true) : '') +
+      return '<h3>Hero</h3><p class="crumb">' + esc(F.families[fam].name) + ' · masthead, headline and lead image</p><button class="btn accent freebig" data-act="freearr" data-target="hero" title="Turn the hero into a free canvas: drag, layer and restyle every piece"><b>✥ Free-arrange the hero</b><small>Drag, layer and restyle every piece</small></button><div class="secops"><button class="btn sm" data-act="lockb" data-i="-1" title="Lock the hero so it can’t be edited">🔒 Lock hero</button></div>' + elementPicker(-1) + (sel !== 'hero' && /^(hero\.|hero2\.|mast$|tagline$)/.test(sel) ? designGroup(sel, true) : '') +
         '<details class="group" open><summary>Copy</summary>' + fld('masthead', 'Masthead', c.masthead || c.brand) + fld('tagline', 'Tagline under masthead', c.tagline) + fld('kicker', 'Eyebrow', c.kicker, 'text', isGen(c, 'kicker')) +
         fld('title', 'Headline', c.title, 'textarea', 'rows="3"' + isGen(c, 'title')) + '<p class="hint" style="margin:-6px 0 12px">Wrap words in *asterisks* for the accent treatment. Line breaks are kept.</p>' +
         (['clinic', 'journal'].includes(fam) ? fld('sub', 'Subtitle', c.sub) : '') + fld('body', 'Intro', c.body, 'textarea', isGen(c, 'body')) + '</details>' +
@@ -7216,10 +7297,16 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         '<div class="note" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Want the hero in a different arrangement? Detach it into columns to move, add or remove any part.</span><button class="btn sm" data-act="herodetach">Detach into columns</button></div>' +
         (c.image2 !== undefined && F.familyOf(c) === 'ritual' ? '<details class="group"><summary>Inset image</summary>' + imagePicker(c, 'image2', 'alt2', 'Inset', null, 'hero2.image') + '</details>' : '') + designGroup('hero', sel === 'hero' && false);
     }
+    function lockedPanel(i) {
+      const b = i >= 0 ? c.blocks[i] : null, name = b ? blockLabel(b, i).title.replace(/\n/g, ' ') : 'Hero';
+      return '<h3>' + esc(name) + '</h3><p class="crumb">' + (b ? 'Section ' + (i + 1) + ' of ' + c.blocks.length : 'Masthead, headline and lead image') + ' · locked</p>' +
+        '<div class="lockcard"><span class="lkic" aria-hidden="true">🔒</span><div><b>Locked</b><p>Nothing here can be typed into, restyled, moved, deleted or free-arranged. It still exports as normal.</p></div></div>' +
+        '<button class="btn accent" data-act="lockb" data-i="' + i + '" style="width:100%;justify-content:center">🔓 Unlock ' + (b ? 'section' : 'hero') + '</button>';
+    }
     function blockPanel(i) {
       const b = c.blocks[i]; if (!b) return '';
       const t = b.type || 'story';
-      let html = '<h3>' + esc(TYPES[t] || 'Section') + '</h3><p class="crumb">Section ' + (i + 1) + ' of ' + c.blocks.length + (b.savedFrom ? ' · from your library' : '') + '</p><div class="secops" role="toolbar" aria-label="Section tools"><span class="tgroup"><button class="btn sm icon" data-act="mv" data-d="-1" aria-label="Move up" title="Move up (⌥↑)">↑</button><button class="btn sm icon" data-act="mv" data-d="1" aria-label="Move down" title="Move down (⌥↓)">↓</button></span><span class="tgroup"><button class="btn sm" data-act="dupb" title="Duplicate this section">Duplicate</button><button class="btn sm" data-act="addbelow" title="Add a section below">＋ Below</button><button class="btn sm" data-act="savesec" title="Save this section to your library">☆ Save</button></span><button class="btn sm icon danger" data-act="delb" aria-label="Delete section" title="Delete section">✕</button></div>' +
+      let html = '<h3>' + esc(TYPES[t] || 'Section') + '</h3><p class="crumb">Section ' + (i + 1) + ' of ' + c.blocks.length + (b.savedFrom ? ' · from your library' : '') + '</p><div class="secops" role="toolbar" aria-label="Section tools"><span class="tgroup"><button class="btn sm icon" data-act="mv" data-d="-1" aria-label="Move up" title="Move up (⌥↑)">↑</button><button class="btn sm icon" data-act="mv" data-d="1" aria-label="Move down" title="Move down (⌥↓)">↓</button></span><span class="tgroup"><button class="btn sm" data-act="dupb" title="Duplicate this section">Duplicate</button><button class="btn sm" data-act="addbelow" title="Add a section below">＋ Below</button><button class="btn sm" data-act="savesec" title="Save this section to your library">☆ Save</button></span><button class="btn sm icon" data-act="lockb" data-i="' + i + '" aria-label="Lock section" title="Lock this section so it can’t be edited">🔒</button><button class="btn sm icon danger" data-act="delb" aria-label="Delete section" title="Delete section">✕</button></div>' +
         (b.canvas || UI.freeArrange.KEEP_LIVE.includes(t) ? '' : '<button class="btn accent freebig" data-act="freearr" data-target="b' + i + '" title="Turn this section into a free canvas: drag, layer and restyle every piece"><b>✥ Free-arrange this section</b><small>Drag, layer and restyle every piece</small></button>') +
         (t === 'row' ? '' : elementPicker(i)) + (sel !== 'b' + i && sel.startsWith('b' + i + '.') ? designGroup(sel, true) : '') +
         (F.rows && F.rows.CONVERTIBLE.includes(t) && !(b.art && b.staged) ? '<div class="note" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Need a different arrangement? Convert to columns to move, add or remove any element.</span><button class="btn sm" data-act="torow">Convert to columns</button></div>' : '');
@@ -7303,6 +7390,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     }
     /* Element operations: up, down, next column, duplicate, delete. Path is bN.cK.J(.kind). */
     function rowOp(op, path) {
+      if (lockedAt(path)) return lockMsg();
       const m = /^b(\d+)\.c(\d+)\.(\d+)/.exec(path); if (!m) return;
       const b = c.blocks[+m[1]], cols = b && b.cols; if (!cols) return;
       const k = +m[2], j = +m[3], list = cols[k].items || (cols[k].items = []), it = list[j]; if (!it) return;
@@ -7461,9 +7549,10 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (a === 'autotouch') { delete owner.c1; delete owner.c2; commit({ insp: true }); F.toast('Colours now follow the neighbouring sections.'); }
       else if (a === 'catalogue') catalogue(b.dataset.path ? resolve(b.dataset.path)[0] || owner : owner, b.dataset.field);
       else if (a === 'clearimg') { const o2 = b.dataset.path ? resolve(b.dataset.path)[0] || owner : owner; o2[b.dataset.field] = ''; commit({ insp: true }); }
+      else if (a === 'lockb') toggleLock(+b.dataset.i);
       else if (a === 'mv') move(idx, idx + Number(b.dataset.d));
-      else if (a === 'dupb') { c.blocks.splice(idx + 1, 0, F.clone(owner)); sel = 'b' + (idx + 1); commit({ insp: true }); }
-      else if (a === 'delb') { c.blocks.splice(idx, 1); sel = 'hero'; commit({ insp: true }); F.toast('Section deleted.', { action: 'Undo', onAction: doUndo }); }
+      else if (a === 'dupb') { const cp = F.clone(owner); delete cp.locked; c.blocks.splice(idx + 1, 0, cp); sel = 'b' + (idx + 1); commit({ insp: true }); }
+      else if (a === 'delb') { if (owner && owner.locked) return lockMsg(); c.blocks.splice(idx, 1); sel = 'hero'; commit({ insp: true }); F.toast('Section deleted.', { action: 'Undo', onAction: doUndo }); }
       else if (a === 'clearbg') { delete owner.bg; delete owner.ink; commit({ insp: true }); }
       else if (a === 'harmonise') { c.bg = F.mix(c.accent, '#ffffff', .9); c.ink = F.mix(c.accent, '#000000', .7); c.accent2 = F.mix(c.accent, c.ink, .45); commit({ insp: true }); }
     });
@@ -7552,6 +7641,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     async function ensureDesktop() { if (device !== 'desktop') { setDevice('desktop'); await paint(); await new Promise(r => setTimeout(r, 450)); } }
     async function freeArrange(target) {
       if (!target || (target !== 'hero' && !/^b\d+$/.test(target))) return;
+      if (lockedAt(target)) return lockMsg();
       UI.stage && UI.stage.close();
       await ensureDesktop();
       F.toast('Measuring every piece of the ' + (target === 'hero' ? 'hero' : 'section') + '…');
@@ -7567,7 +7657,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       F.toast('Now a free canvas: drag, resize, layer or retype anything.' + (res.dropped ? ' ' + res.dropped + ' tiny pieces were left out.' : '') + ' “Back to the live section” is in the panel.', { action: 'Undo', onAction: doUndo });
     }
     async function freeArrangeAll() {
-      const todo = ['hero'].filter(() => !(c.heroOff && c.heroOff !== '0')).concat(c.blocks.map((b, i) => (!b.canvas && !UI.freeArrange.KEEP_LIVE.includes(b.type)) ? 'b' + i : null).filter(Boolean));
+      const todo = ['hero'].filter(() => !(c.heroOff && c.heroOff !== '0') && c.heroLocked !== '1').concat(c.blocks.map((b, i) => (!b.canvas && !b.locked && !UI.freeArrange.KEEP_LIVE.includes(b.type)) ? 'b' + i : null).filter(Boolean));
       if (!todo.length) return F.toast('Every section is already a free canvas. Buttons and the sign-off stay live so their links work.');
       if (!confirmFree(todo.length)) return;
       UI.stage && UI.stage.close();
@@ -7653,6 +7743,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         e.preventDefault(); mark.hidden = true;
         const t = target(e); const path = t ? t.dataset.sel : null;
         if (!path) { F.toast('Drop the photo onto an image to replace it, or use Assets to upload.'); return; }
+        if (lockedAt(path)) return lockMsg();
         const [owner, f] = resolve(path), field = path === 'mast' ? 'logo' : (path.startsWith('hero2') ? 'image2' : f || 'image');
         if (!owner) return;
         sel = path.split('.')[0] === 'hero2' ? 'hero' : path; drawInspector(); highlight(false);
@@ -7699,6 +7790,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (f === 'spacer' || f === 'divider') html = '<button data-ctx="rowel">Settings</button><button data-ctx="eldel" aria-label="Delete element">✕</button>';
       else if (f) html = '<button data-ctx="edit">Edit text</button><button data-ctx="type">Design</button>' + (rowElOf(sel) ? '<button data-ctx="eldel" aria-label="Delete element">✕</button>' : '');
       else html = (blk && !blk.canvas && !UI.freeArrange.KEEP_LIVE.includes(blk.type) ? '<button data-ctx="free">✥ Free-arrange</button>' : !blk && parts[0] === 'hero' && !(c.heroOff && c.heroOff !== '0') ? '<button data-ctx="free">✥ Free-arrange</button>' : '') + (blk ? '<button data-ctx="add">＋ Add below</button><button data-ctx="dup">Duplicate</button><button data-ctx="save">☆ Save</button><button data-ctx="del" aria-label="Delete section">✕</button>' : '<button data-ctx="replace">Replace image</button><button data-ctx="type">Typography</button>');
+      if (lockedAt(sel)) html = '<button data-ctx="unlock" title="Unlock this section">🔒 Locked · Unlock</button>';
+      else if (!f && (blk || parts[0] === 'hero')) html += '<button data-ctx="lock" title="Lock this section" aria-label="Lock section">🔒</button>';
       bar.innerHTML = html; bar.hidden = false;
       const r = el.getBoundingClientRect();
       /* Whole sections get the bar at their right edge, so it does not sit on the centred masthead or headline above. */
@@ -7718,6 +7811,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       else if (a === 'edit') { const el = frame.contentDocument.querySelector('[data-sel="' + sel + '"]'); el && inlineEdit(el); }
       else if (a === 'type' || a === 'style') { const g = $('#insp').querySelector('details.design[data-ovpath="' + sel + '"]') ? 'details.design[data-ovpath="' + sel + '"] summary' : 'details.design summary'; if ($('#insp').querySelector(g)) { focusGroup(g); if (window.innerWidth <= 820) ed.classList.add('showright'); } else { sel = 'style'; drawInspector(); } }
       else if (a === 'add') UI.addPanel(api, { at: +h.slice(1) + 1, anchor: b });
+      else if (a === 'lock' || a === 'unlock') toggleLock(/^b\d+$/.test(h) ? +h.slice(1) : -1);
       else if (a === 'free') freeArrange(h === 'hero' || h === 'hero2' ? 'hero' : h);
       else if (a === 'rowel') focusGroup('[data-rowel="' + rowElOf(sel) + '"]');
       else if (a === 'eldel') rowOp('del', sel);
@@ -7772,7 +7866,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
     const api = {
       get draft() { return c; }, insertBlock, select: p => select(p, { from: 'review' }), frame: () => frame, boundaries, cw: () => cw, dev: () => dev,
       highlight, device: () => device, setDevice: d => setDevice(d), paint, commit: o => commit(o), undo: () => doUndo(), snapshot: () => snapshot(), score: () => lastScore,
-      selection: () => sel, stagePathOf: p => stagePathOf(p), unfree: p => unFree(p)
+      selection: () => sel, stagePathOf: p => stagePathOf(p), unfree: p => unFree(p), lockedAt: p => lockedAt(p)
     };
 
     function claudeCopy() {
@@ -8465,6 +8559,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
 
   function open(api, path, o = {}) {
     if (S && S.path === path) { if (o.activeId) S.focusLayer(o.activeId); return; }
+    if (api.lockedAt && api.lockedAt(path)) { F.toast('This section is locked. Unlock it in the Inspector to arrange it.'); return; }
     close();
     const tgt = ownerOf(api, path); if (!tgt || !tgt.owner[tgt.key]) return;
     const isCanvas = !!tgt.owner.canvas;
@@ -8519,8 +8614,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       hnds.innerHTML = boxes.map((b, i) => {
         const l = r.layers[i]; if (b.hidden) return '';
         const full = l.fit === 'cover' || (l.kind === 'photo' && l.w >= .98 && l.size >= .98);
-        return '<div class="hnd' + (i === active ? ' on' : '') + (full ? ' full' : '') + '" data-i="' + i + '" title="' + esc(nameOf(l)) + '" style="left:' + (b.cx - b.w / 2) * s + 'px;top:' + (b.cy - b.h / 2) * s + 'px;width:' + b.w * s + 'px;height:' + b.h * s + 'px;transform:rotate(' + b.rot + 'deg)">' +
-          (i === active && !full ? '<span class="knob se" data-k="scale" aria-hidden="true"></span><span class="knob rot" data-k="rot" aria-hidden="true"></span>' : '') + '</div>';
+        return '<div class="hnd' + (i === active ? ' on' : '') + (full ? ' full' : '') + (l.locked ? ' locked' : '') + '" data-i="' + i + '" title="' + esc(nameOf(l)) + '" style="left:' + (b.cx - b.w / 2) * s + 'px;top:' + (b.cy - b.h / 2) * s + 'px;width:' + b.w * s + 'px;height:' + b.h * s + 'px;transform:rotate(' + b.rot + 'deg)">' +
+          (i === active && !full && !l.locked ? '<span class="knob se" data-k="scale" aria-hidden="true"></span><span class="knob rot" data-k="rot" aria-hidden="true"></span>' : '') + '</div>';
       }).join('');
     }
 
@@ -8534,21 +8629,26 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const extra = (isCanvas && bgOpen ? bgRow() : '') + (isCanvas && trayOpen ? trayRow() : '');
       if (!r.layers.length) { bar.innerHTML = addRow + '<div class="lrow"><span class="hint">Empty canvas. Add text, a shape or an image, or drag an asset in.</span><span style="flex:1"></span><button class="lb accent" data-a="done">Done</button></div>' + extra; return; }
       const l = L(), v = V(), role = roleOf(l), st = studioOf(l), cutout = l.kind === 'cutout';
-      const chips = r.layers.map((x, i) => '<button class="chipl' + (i === active ? ' on' : '') + (x.hidden || (mobile && x.m && x.m.hidden) ? ' off' : '') + '" data-layer="' + i + '" aria-pressed="' + (i === active) + '" title="' + esc(nameOf(x)) + '"><i style="background-image:url(&quot;' + esc(thumbOf(x) || '') + '&quot;)"></i><span>' + esc(UI.trim ? UI.trim(nameOf(x), 18) : nameOf(x)) + '</span></button>').reverse().join('');
+      const chips = r.layers.map((x, i) => '<button class="chipl' + (i === active ? ' on' : '') + (x.hidden || (mobile && x.m && x.m.hidden) ? ' off' : '') + '" data-layer="' + i + '" aria-pressed="' + (i === active) + '" title="' + esc(nameOf(x)) + '"><i style="background-image:url(&quot;' + esc(thumbOf(x) || '') + '&quot;)"></i><span>' + (x.locked ? '🔒 ' : '') + esc(UI.trim ? UI.trim(nameOf(x), 18) : nameOf(x)) + '</span></button>').reverse().join('');
       let h = addRow + '<div class="lrow lhead"><div class="lchips" role="group" aria-label="Layers, top first">' + chips + '</div><span style="flex:1"></span>' +
         '<div class="seg sm" role="group" aria-label="Edit for"><button data-view="desktop" aria-pressed="' + !mobile + '">Desktop</button><button data-view="mobile" aria-pressed="' + mobile + '">Mobile</button></div>' +
         '<button class="lb" data-a="undo" title="Undo (⌘Z)">↶</button><button class="lb" data-a="savearr" title="Save this arrangement to the library">☆ Save</button><button class="lb accent" data-a="done">Done</button></div>';
+      if (l.locked) {
+        h += '<div class="lrow ctl locked"><b class="lname">🔒 ' + esc(nameOf(l)) + '<small>Locked</small></b><span class="hint">Locked: it can’t be moved, resized, retyped or deleted, and clicks on the canvas pass through to the layers beneath.</span><span style="flex:1"></span><button class="lb accent" data-a="lock">🔓 Unlock</button></div>' + extra;
+        bar.innerHTML = h; return;
+      }
       h += '<div class="lrow ctl"><b class="lname">' + esc(nameOf(l)) + '<small>' + esc((st && st.label) || ROLE_LABEL[role] || '') + '</small></b>';
       // Opacity first, always.
       h += rng('opacity', 'Opacity', Math.round(v.opacity * 100), 0, 100, 1, '%', true);
       if (mobile) h += '<span class="hint mob">Mobile arrangement: position, scale, rotation and visibility. Other settings are shared.</span>';
       if (cutout && l.fit === 'free' || l.kind === 'photo' && !(l.w >= .98 && l.size >= .98)) h += rng('size', 'Scale', Math.round(v.size * 100), 5, 200, 1, '%', true);
+      if (l.kind === 'photo') h += rng('radius', 'Corners', Math.round(l.radius / 2), 0, 300, 1, 'px', true);
       if (l.kind === 'text') h += rng('tsize', 'Font size', Math.round(v.size * 600), 8, 240, 1, 'px', true);
       if (l.kind === 'circle') h += rng('size', 'Size', Math.round(v.size * 100), 2, 100, 1, '%', true);
       if (l.kind === 'rect') h += rng('rw', 'Width', Math.round(l.w * 100), 2, 300, 1, '%', true) + rng('size', 'Height', Math.round(v.size * 100), 1, 300, 1, '%', true);
       if (cutout && l.fit === 'free' || l.kind === 'text' || l.kind === 'rect') h += rng('rot', 'Rotate', Math.round(v.rot), -180, 180, 1, '°', true);
       if (cutout && l.fit === 'width') h += rng('depth', 'Depth', Math.round(l.depth * 100), 30, 200, 1, '%', true);
-      h += '<div class="lgrp"><button class="lb" data-a="flipX" aria-pressed="' + l.flipX + '" title="Flip horizontally">⇋ Flip</button>' + (role !== 'seat' && role !== 'stage' && role !== 'scene' ? '<button class="lb" data-a="flipY" aria-pressed="' + l.flipY + '" title="Flip vertically">⇅</button>' : '') +
+      h += '<div class="lgrp"><button class="lb" data-a="lock" title="Lock this layer so it can’t be moved or edited">🔒 Lock</button><button class="lb" data-a="flipX" aria-pressed="' + l.flipX + '" title="Flip horizontally">⇋ Flip</button>' + (role !== 'seat' && role !== 'stage' && role !== 'scene' ? '<button class="lb" data-a="flipY" aria-pressed="' + l.flipY + '" title="Flip vertically">⇅</button>' : '') +
         '<button class="lb" data-a="bottom" title="Send to back" aria-label="Send to back">⤓</button><button class="lb" data-a="back" title="Send backward" aria-label="Send backward">↓ Back</button><button class="lb" data-a="fwd" title="Bring forward" aria-label="Bring forward">↑ Fwd</button><button class="lb" data-a="top" title="Bring to front" aria-label="Bring to front">⤒</button>' +
         (mobile ? '<button class="lb" data-a="mhide" aria-pressed="' + !!(l.m && l.m.hidden) + '">Hide on mobile</button><button class="lb" data-a="mreset" title="Use the desktop arrangement on mobile">Match desktop</button>' : '<button class="lb" data-a="dup" title="Duplicate">⧉</button><button class="lb" data-a="reset" title="Reset this layer to its studio defaults">Reset</button><button class="lb" data-a="del" title="Delete layer" aria-label="Delete layer">✕</button>') + '</div>';
       h += '</div><div class="lrow ctl lsub">';
@@ -8563,6 +8663,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
           '<button class="lb" data-a="tshadow" aria-pressed="' + l.shadow.on + '" title="Soft text shadow">Shadow</button></div>' +
           rng('tw', 'Box width', Math.round(l.w * 100), 10, 120, 1, '%', true) + rng('ls', 'Spacing', Math.round(l.ls), -10, 60, 1, '', true) + rng('lh', 'Line height', Math.round(l.lh * 100), 70, 250, 1, '%', true) +
           '<span class="hint">Double-click the text on the canvas to type straight onto it.</span>';
+        h += fxRow(l);
       }
       if (l.kind === 'rect' || l.kind === 'circle') {
         h += '<label class="lc"><span>Colour</span><input type="color" data-k="lcolor" value="' + esc(l.color) + '" aria-label="Shape colour"></label>';
@@ -8594,6 +8695,27 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       bar.innerHTML = h;
     }
 
+    const FX = [['glow', 'Glow', 'Soft coloured glow'], ['outline', 'Outline', 'Stroke around the letters'], ['hollow', 'Hollow', 'Outline only, no fill'], ['hl', 'Highlight', 'Marker-style box behind each line'], ['grad', 'Gradient', 'Two-colour fill'], ['echo', '3D', 'Stacked 3D shadow']];
+    const FXP = { neon: ['Neon', l => ({ glow: { c: l.color, b: 60, a: 1 } })], sticker: ['Sticker', () => ({ outline: { w: .16, c: '#ffffff' } }), true], marker: ['Marker', () => ({ hl: { c: '#fff2a8', pad: .3, r: .25, a: 1 } })],
+      pill: ['Pill', l => ({ hl: { c: F.luminance(l.color) > .5 ? '#1d1b18' : '#ffffff', pad: .55, r: 1, a: 1 } })], retro: ['Retro 3D', l => ({ echo: { c: F.mix(l.color, '#000000', .55), d: .1, angle: 135 } })],
+      sunset: ['Sunset', () => ({ grad: { c2: '#c8462b', angle: 90 } })], hollow: ['Hollow', l => ({ outline: { w: .04, c: l.color }, hollow: true })] };
+    const fxDefault = (k, l) => ({ glow: { c: l.color, b: 30, a: .9 }, outline: { w: .06, c: F.luminance(l.color) > .5 ? '#1d1b18' : '#ffffff' }, hl: { c: '#fff2a8', pad: .3, r: .4, a: 1 },
+      grad: { c2: '#c8462b', angle: 90 }, echo: { c: F.mix(l.color, '#000000', .55), d: .08, angle: 135 } })[k];
+    const FXS = { 'outline.w': 100, 'hl.pad': 100, 'hl.r': 100, 'echo.d': 100, 'glow.a': 100 };
+    function fxRow(l) {
+      const te = l.te || {}, col = (k, v, lab) => '<label class="lc"><span>' + lab + '</span><input type="color" data-k="tec.' + k + '" value="' + esc(v) + '" aria-label="' + esc(lab) + '"></label>';
+      let h = '<div class="lrow ctl lfx"><b class="lname">Text effects<small>Combine any of them</small></b><div class="lgrp">' +
+        FX.map(([k, lab, tip]) => '<button class="lb" data-fx="' + k + '" aria-pressed="' + !!te[k] + '" title="' + tip + '">' + lab + '</button>').join('') +
+        '<button class="lb" data-fx="none" title="Remove every effect">None</button></div>' +
+        '<label class="lc"><span>Quick style</span><select data-k="fxpreset"><option value="">Choose…</option>' + Object.entries(FXP).map(([k, v]) => '<option value="' + k + '">' + v[0] + '</option>').join('') + '</select></label>' +
+        rng('curve', 'Curve', Math.round(l.curve || 0), -100, 100, 1, '', true);
+      if (te.glow) h += col('glow.c', te.glow.c, 'Glow colour') + rng('te.glow.b', 'Glow size', Math.round(te.glow.b), 2, 160, 1, '', true);
+      if (te.outline) h += col('outline.c', te.outline.c, 'Outline colour') + rng('te.outline.w', 'Outline', Math.round(te.outline.w * 100), 1, 40, 1, '%', true);
+      if (te.hl) h += col('hl.c', te.hl.c, 'Highlight') + rng('te.hl.pad', 'Padding', Math.round(te.hl.pad * 100), 0, 150, 1, '%', true) + rng('te.hl.r', 'Roundness', Math.round(te.hl.r * 100), 0, 100, 1, '%', true);
+      if (te.grad) h += col('grad.c2', te.grad.c2, 'Gradient to') + rng('te.grad.angle', 'Direction', Math.round(te.grad.angle), -180, 180, 1, '°', true);
+      if (te.echo) h += col('echo.c', te.echo.c, '3D colour') + rng('te.echo.d', 'Depth', Math.round(te.echo.d * 100), 1, 50, 1, '%', true) + rng('te.echo.angle', 'Direction', Math.round(te.echo.angle), -180, 180, 1, '°', true);
+      return h + '</div>';
+    }
     function bgRow() {
       const b = r.bg, mode = b.mode === 'linear' || b.mode === 'radial' ? b.mode : 'solid';
       return '<div class="lrow ctl lbg"><b class="lname">Canvas<small>' + Math.round(r.w / 2) + ' × ' + Math.round(r.h / 2) + ' px</small></b>' +
@@ -8602,6 +8724,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
         (mode !== 'solid' ? '<label class="lc"><span>To</span><input type="color" data-k="bgc2" value="' + esc(b.c2) + '" aria-label="Second background colour"></label>' : '') +
         (mode === 'linear' ? rng('bgangle', 'Angle', Math.round(b.angle), -180, 180, 1, '°', true) : '') +
         rng('bgh', 'Height', Math.round(r.h / 2), 100, 1200, 10, 'px', true) +
+        (/^b\d+$/.test(path) && F.styles ? rng('ccorner', 'Corners', Math.round(F.styles.get(api.draft, path + '.image').radius || 0), 0, 150, 1, 'px', true) : '') +
         '<label class="lc"><span>Texture</span><select data-k="texture"><option value="none"' + (r.texture === 'none' ? ' selected' : '') + '>None</option><option value="grain"' + (r.texture === 'grain' ? ' selected' : '') + '>Film grain</option><option value="sunlight"' + (r.texture === 'sunlight' ? ' selected' : '') + '>Window light</option></select></label></div>';
     }
     function trayRow() {
@@ -8695,6 +8818,10 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const k = e.target.dataset.k || e.target.dataset.kn; if (!k) return;
       let v = +e.target.value; const l = L();
       if (e.target.dataset.kn) { const range = bar.querySelector('[data-k="' + k + '"]'); if (range) range.value = v; } else { const n = bar.querySelector('[data-kn="' + k + '"]'); if (n) n.value = e.target.value; }
+      if (k.startsWith('tec.')) { const [, e1, p1] = k.split('.'); if (l.te && l.te[e1]) { l.te[e1][p1] = e.target.value; draw(); } return; }
+      if (k.startsWith('te.')) { const [, e1, p1] = k.split('.'); if (l.te && l.te[e1]) { l.te[e1][p1] = v / (FXS[e1 + '.' + p1] || 1); draw(); } return; }
+      if (k === 'curve') { if (v) l.curve = v; else delete l.curve; draw(); return; }
+      if (k === 'ccorner') return;
       if (k === 'opacity') l.opacity = F.clamp(v / 100, 0, 1);
       else if (k === 'size') setView('size', F.clamp(v / 100, .05, 2));
       else if (k === 'rot') setView('rot', F.clamp(v, -180, 180));
@@ -8731,6 +8858,9 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (k === 'font') { l.font = e.target.value; const ff = F.fx ? F.fx.fonts.ready(l.font, l.weight, l.italic) : Promise.resolve(); ff.then(() => commit()); return; }
       if (k === 'weight') { l.weight = +e.target.value; commit(); return; }
       if (k === 'lcolor') { l.color = e.target.value; commit(); return; }
+      if (k.startsWith('tec.') || k.startsWith('te.') || k === 'curve') { commit(); return; }
+      if (k === 'ccorner') { F.styles.set(api.draft, path + '.image', 'radius', +e.target.value || undefined); commit(+e.target.value ? 'Canvas corners rounded to ' + e.target.value + ' px in the email.' : ''); return; }
+      if (k === 'fxpreset') { const pz = FXP[e.target.value]; if (!pz) return; l.te = pz[1](l); if (pz[2]) l.shadow = { ...l.shadow, on: true, blur: 24, opacity: .3, distance: 16 }; commit(pz[0] + ' style applied. Fine-tune it with the effect controls.'); drawBar(); return; }
       if (k === 'bgmode') { r.bg.mode = e.target.value; if (r.bg.mode === 'linear' && !r.bg.angle) r.bg.angle = 180; if (r.bg.mode !== 'solid' && r.bg.c2 === r.bg.c1) r.bg.c2 = F.mix(r.bg.c1, F.luminance(r.bg.c1) < .35 ? '#ffffff' : '#000000', .22); commit(); drawBar(); return; }
       if (k === 'bgc1') { r.bg.c1 = e.target.value; if (r.bg.mode === 'solid') r.bg.c2 = r.bg.c1; commit(); return; }
       if (k === 'bgc2') { r.bg.c2 = e.target.value; commit(); return; }
@@ -8745,6 +8875,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const vw = e.target.closest('[data-view]'); if (vw) { api.setDevice(vw.dataset.view); setTimeout(reposition, F.reducedMotion() ? 60 : 420); return; }
       const sw = e.target.closest('[data-swap]'); if (sw) { const it = F.collection.get(sw.dataset.swap), l = L(); const old = nameOf(l); l.src = it.token; l.name = it.name; l.role = it.role; if (it.editorial) l.editorial = true; else delete l.editorial; swapOpen = false; commit('Swapped ' + old + ' for ' + it.name + '. Position, scale and shadow kept.'); drawBar(); return; }
       const al = e.target.closest('[data-align]'); if (al) { const l0 = L(); if (l0) { l0.align = al.dataset.align; commit(); drawBar(); } return; }
+      const fxb = e.target.closest('[data-fx]'); if (fxb) { const l0 = L(); if (!l0 || l0.locked) return; const k = fxb.dataset.fx; if (k === 'none') { delete l0.te; delete l0.curve; } else { l0.te = { ...(l0.te || {}) }; if (k === 'hollow') { if (l0.te.hollow) delete l0.te.hollow; else { l0.te.hollow = true; if (!l0.te.outline) l0.te.outline = { w: .04, c: l0.color }; } } else if (l0.te[k]) { delete l0.te[k]; if (k === 'outline') delete l0.te.hollow; } else l0.te[k] = fxDefault(k, l0); if (!Object.keys(l0.te).length) delete l0.te; } commit(); drawBar(); return; }
       const b = e.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a, l = L();
       if (a === 'addtext') return addBasic('text');
@@ -8756,6 +8887,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       if (a === 'bg') { bgOpen = !bgOpen; drawBar(); placeBar(); return; }
       if (a === 'tray') { trayOpen = !trayOpen; drawBar(); placeBar(); return; }
       if (!l) return;
+      if (a === 'lock') { if (l.locked) delete l.locked; else l.locked = true; commit(l.locked ? nameOf(l) + ' is locked.' : nameOf(l) + ' is unlocked.'); drawBar(); drawHandles(); return; }
+      if (l.locked) return F.toast('Unlock ' + nameOf(l) + ' first.');
       if (a === 'italic' || a === 'upper') { l[a] = !l[a]; commit(); drawBar(); return; }
       if (a === 'tshadow') { l.shadow = { ...l.shadow, on: !l.shadow.on, blur: l.shadow.blur || 30, opacity: l.shadow.opacity || .35, distance: l.shadow.distance || 20 }; commit(); drawBar(); return; }
       if (a === 'top' || a === 'bottom') { r.layers.splice(active, 1); if (a === 'top') { r.layers.push(l); active = r.layers.length - 1; } else { r.layers.unshift(l); active = 0; } commit(); drawBar(); return; }
@@ -8803,7 +8936,8 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       let h = e.target.closest('.hnd'); if (!h) return;
       /* The selected layer wins when overlays (light, shadow plates) cover it; otherwise the topmost non-overlay. */
       if (!e.target.closest('[data-k]')) {
-        const under = document.elementsFromPoint(e.clientX, e.clientY).filter(x => x.classList && x.classList.contains('hnd'));
+        const under = document.elementsFromPoint(e.clientX, e.clientY).filter(x => x.classList && x.classList.contains('hnd') && !x.classList.contains('locked'));
+        if (!under.length) return;
         const act = under.find(x => +x.dataset.i === active);
         const solid = under.find(x => !['light', 'shadow'].includes(r.layers[+x.dataset.i].role) && !x.classList.contains('full'));
         h = act || solid || h;
@@ -8840,7 +8974,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       draw();
     });
     const end = () => { if (!drag) return; const moved = drag.moved, mode = drag.mode; drag = null; dragging = false; guides(false, false); if (moved) commit(mode === 'height' ? 'Canvas height ' + Math.round(r.h / 2) + ' px.' : ''); else draw(); };
-    box.addEventListener('dblclick', e => { const h = e.target.closest('.hnd') || document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains('hnd') && box.contains(x) && r.layers[+x.dataset.i] && r.layers[+x.dataset.i].kind === 'text'); if (!h) return; const i = +h.dataset.i; if (r.layers[i] && r.layers[i].kind === 'text') { e.preventDefault(); active = i; drawBar(); drawHandles(); editText(i); } });
+    box.addEventListener('dblclick', e => { const h = e.target.closest('.hnd:not(.locked)') || document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains('hnd') && box.contains(x) && r.layers[+x.dataset.i] && r.layers[+x.dataset.i].kind === 'text'); if (!h) return; const i = +h.dataset.i; if (r.layers[i] && r.layers[i].kind === 'text' && !r.layers[i].locked) { e.preventDefault(); active = i; drawBar(); drawHandles(); editText(i); } });
     box.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); box.classList.add('dropping'); } });
     box.addEventListener('dragleave', () => box.classList.remove('dropping'));
     box.addEventListener('drop', e => { const files = [...((e.dataTransfer && e.dataTransfer.files) || [])]; box.classList.remove('dropping'); if (!files.length) return; e.preventDefault(); e.stopPropagation(); uploadFiles(files, ptOf(e)); });
@@ -8868,6 +9002,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
       const l = L(); if (!l) return; const v = V(), st = e.shiftKey ? .05 : .01;
       if (e.key === 'Escape') { e.preventDefault(); return close(); }
       if (e.target !== box) return;
+      if (l.locked && ['Delete', 'Backspace', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-'].includes(e.key)) { e.preventDefault(); return F.toast('Unlock ' + nameOf(l) + ' first.'); }
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return removeActive(); }
       if ((e.metaKey || e.ctrlKey) && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); return dupActive(); }
       if (e.key === 'Enter' && l.kind === 'text') { e.preventDefault(); return editText(active); }
@@ -9088,7 +9223,7 @@ Choose the closest design: grid (bold three-card), letter (left portrait and edi
             const ids = c.blocks.map((x, k) => k).filter(k => { const e = doc.querySelector('[data-sel="b' + k + '"]'); return e && row.contains(e); });
             let lo = i, hi = i; while (ids.includes(lo - 1)) lo--; while (ids.includes(hi + 1)) hi++;
             covers = []; for (let k = lo; k <= hi; k++) covers.push(k);
-            if (covers.length && covers.every(k => !c.blocks[k].canvas && !KEEP_LIVE.includes(c.blocks[k].type))) secs = [row]; else covers = [i];
+            if (covers.length && covers.every(k => !c.blocks[k].canvas && !c.blocks[k].locked && !KEEP_LIVE.includes(c.blocks[k].type))) secs = [row]; else covers = [i];
           }
         }
       }
